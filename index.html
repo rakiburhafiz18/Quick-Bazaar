@@ -121,7 +121,9 @@ function searchProducts(){let q=$('search').value.toLowerCase();current=P.filter
 function home(){window.scrollTo({top:0,behavior:'smooth'})}
 function closeSheet(){$('overlay').style.display='none'}
 
-function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${x.p.img}" alt="">`:x.p.emoji}</div><div class="ci"><b>${x.p.name}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total"><div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>FREE</b></div><div class="line grand"><span>Total</span><b>${money(total)}</b></div></div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
+function deliveryFee(total){return total>0&&total<49?20:0}
+function billLines(total){const fee=deliveryFee(total);return `<div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>${fee?money(fee):'FREE'}</b></div>${fee?`<p style="color:var(--green)">Add ${money(Math.round((49-total)*100)/100)} more for free delivery</p>`:''}<div class="line grand"><span>Total</span><b>${money(total+fee)}</b></div>`}
+function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${x.p.img}" alt="">`:x.p.emoji}</div><div class="ci"><b>${x.p.name}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total">${billLines(total)}</div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
 function qty(id,n){if(!cart[id])return;cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
 function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
 function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
@@ -272,7 +274,7 @@ function checkout(){
 
    <div class="address">
      <b>📍 Deliver to</b>
-     <p>${selected().text}</p>
+     <p>${escapeHtml(selected().text)}</p>
    </div>
 
    <div class="form">
@@ -284,10 +286,7 @@ function checkout(){
    </div>
 
    <div class="total">
-     <div class="line">
-       <span>Total</span>
-       <b>${money(total)}</b>
-     </div>
+     ${billLines(total)}
    </div>
 
    <button class="primary" onclick="placeOrder()">
@@ -295,7 +294,7 @@ function checkout(){
    </button>
  `;
 }
-function placeOrder(){if(!user()||!deliveryStatus(selected()).ok)return toast('Verify your account and delivery location');if(!Object.keys(cart).length)return toast('Your cart is empty');let items=Object.values(cart).map(x=>{let p=P.find(y=>y.id==x.id);return p.name+' × '+x.q}).join(' • '),total=Object.values(cart).reduce((s,x)=>s+P.find(y=>y.id==x.id).price*x.q,0);let o=JSON.parse(localStorage.getItem('qb_orders')||'[]');o.unshift({id:String(Date.now()).slice(-6),items,total,status:document.querySelector('input[name=pay]:checked').value==='COD'?'Demo order • COD (not sent)':'Demo order (not sent)'});localStorage.setItem('qb_orders',JSON.stringify(o));cart={};save();render(current);closeSheet();toast('Demo order saved on this device only')}
+function placeOrder(){if(!user()||!deliveryStatus(selected()).ok)return toast('Verify your account and delivery location');if(!Object.keys(cart).length)return toast('Your cart is empty');let items=Object.values(cart).map(x=>{let p=P.find(y=>y.id==x.id);return p.name+' × '+x.q}).join(' • '),total=Object.values(cart).reduce((s,x)=>s+P.find(y=>y.id==x.id).price*x.q,0);let o=JSON.parse(localStorage.getItem('qb_orders')||'[]');o.unshift({id:String(Date.now()).slice(-6),items,total:total+deliveryFee(total),status:document.querySelector('input[name=pay]:checked').value==='COD'?'Demo order • COD (not sent)':'Demo order (not sent)'});localStorage.setItem('qb_orders',JSON.stringify(o));cart={};save();render(current);closeSheet();toast('Demo order saved on this device only')}
 async function loadLiveProducts(){
  const url='https://iyymngisowylexljykpo.supabase.co';
  const key='sb_publishable_M2Yvf-qj8aPmTrMQ1KXsdg_2KI8RYNy';
