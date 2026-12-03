@@ -127,15 +127,29 @@ function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerH
 function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
 function openOrders(){let a=JSON.parse(localStorage.getItem('qb_orders')||'[]');$('sheet').innerHTML=`<div class="sheethead"><h2>▤ My Orders</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?a.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${o.items}</p><b>${money(o.total)}</b><p style="color:var(--green);font-weight:800">${o.status}</p></div>`).join(''):`<div class="empty"><div>📦</div><b>No orders yet</b></div>`}`;$('overlay').style.display='block'}
 
-function user(){return JSON.parse(localStorage.getItem('qb_user')||'null')}
+let qbAccount=null; function user(){return qbAccount}
 function addresses(){return JSON.parse(localStorage.getItem('qb_addresses')||'[]')}
 function setAddresses(a){localStorage.setItem('qb_addresses',JSON.stringify(a))}
 function selected(){let id=localStorage.getItem('qb_selected_address');return addresses().find(x=>x.id===id)}
 function updateHeader(){let a=selected();$('headerAddress').textContent=a?(a.short||a.text.split('\n')[0].slice(0,28)):'Juria Bazar, Assam'}
 
-function openProfile(){let u=user();$('sheet').innerHTML=u?`<div class="sheethead"><h2>👤 My Account</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="address"><b>${u.name}</b><p>${u.phone}</p></div><button class="secondary" onclick="openAddress()">📍 Delivery Address</button><button class="secondary" onclick="openOrders()">▤ My Orders</button><button class="secondary" onclick="localStorage.removeItem('qb_user');closeSheet();toast('Logged out')">↪ Logout</button>`:`<div class="sheethead"><h2>👤 Login</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="form"><input id="lname" placeholder="Your name"><input id="lphone" placeholder="Mobile number" inputmode="tel"><button class="primary" onclick="login()">Continue</button></div>`;$('overlay').style.display='block'}
-function login(){let n=$('lname').value.trim(),p=$('lphone').value.replace(/\D/g,'');if(n.length<2||p.length!==10)return toast('Enter name and valid mobile number');localStorage.setItem('qb_user',JSON.stringify({name:n,phone:p}));closeSheet();toast('Login successful ✓')}
-
+const authUrl='https://iyymngisowylexljykpo.supabase.co/auth/v1';
+const authKey='sb_publishable_M2Yvf-qj8aPmTrMQ1KXsdg_2KI8RYNy';
+let qbToken=null,authBusy=false;
+async function authRequest(path,body,token,method='POST'){
+ const r=await fetch(authUrl+path,{method,headers:{apikey:authKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.msg||data.message||data.error_description||'Authentication failed');return data;
+}
+async function acceptSession(data){
+ const u=await authRequest('/user',null,data.access_token,'GET');
+ qbToken=data.access_token;qbAccount={id:u.id,name:u.user_metadata?.full_name||u.email,email:u.email};
+ sessionStorage.setItem('qb_refresh',data.refresh_token);localStorage.removeItem('qb_user');
+}
+async function restoreAccount(){const t=sessionStorage.getItem('qb_refresh');if(!t)return;try{await acceptSession(await authRequest('/token?grant_type=refresh_token',{refresh_token:t}));}catch(e){sessionStorage.removeItem('qb_refresh');qbAccount=null;qbToken=null;}}
+function openProfile(signup=false){let u=user();$('sheet').innerHTML=u?`<div class="sheethead"><h2>👤 My Account</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="address"><b>${escapeHtml(u.name)}</b><p>${escapeHtml(u.email)}</p></div><button class="secondary" onclick="openAddress()">📍 Delivery Address</button><button class="secondary" onclick="openOrders()">▤ My Orders</button><button class="secondary" onclick="logoutAccount()">↪ Logout</button>`:`<div class="sheethead"><h2>${signup?'Create account':'Email login'}</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="form">${signup?'<input id="lname" autocomplete="name" placeholder="Full name">':''}<input id="lemail" type="email" autocomplete="email" placeholder="Email address"><input id="lpassword" type="password" autocomplete="${signup?'new-password':'current-password'}" placeholder="Password (at least 8 characters)"><button class="primary" onclick="login(${signup})">${signup?'Create account':'Login'}</button><button class="secondary" onclick="openProfile(${!signup})">${signup?'Already registered? Login':'New customer? Create account'}</button></div>`;$('overlay').style.display='block'}
+async function login(signup=false){if(authBusy)return;const email=$('lemail').value.trim(),password=$('lpassword').value,name=signup?$('lname').value.trim():'';if(!email.includes('@')||password.length<8||(signup&&name.length<2))return toast('Enter valid details and 8-character password');authBusy=true;try{const data=await authRequest(signup?'/signup':'/token?grant_type=password',signup?{email,password,data:{full_name:name}}:{email,password});if(!data.access_token){openProfile();return toast('Check your email to confirm, then log in');}await acceptSession(data);closeSheet();toast('Login successful ✓');}catch(e){toast(e.message)}finally{authBusy=false}}
+async function logoutAccount(){try{if(qbToken)await authRequest('/logout',null,qbToken)}catch(e){}finally{qbToken=null;qbAccount=null;sessionStorage.removeItem('qb_refresh');localStorage.removeItem('qb_user');closeSheet();toast('Logged out')}}
+restoreAccount();
 function openAddress(){let a=addresses(),sel=localStorage.getItem('qb_selected_address');$('sheet').innerHTML=`<div class="sheethead"><div><h2>📍 Delivery Address</h2><small style="color:var(--muted)">Choose your location • Delivery within 5 km</small></div><button class="close" onclick="closeSheet()">✕</button></div>${a.map(x=>{
  const ds=deliveryStatus(x);
  const status=ds.unknown?'📍 Delivery distance: verify location':(ds.ok?'🟢 '+ds.km.toFixed(1)+' km • Delivery available':'🔴 '+ds.km.toFixed(1)+' km • Outside 5 km');
