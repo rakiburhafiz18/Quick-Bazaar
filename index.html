@@ -115,6 +115,7 @@ function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&
 function render(list=P){$('products').innerHTML=list.map(card).join('');$('trending').innerHTML=P.slice(4,12).map(card).join('');$('fashion').innerHTML=P.filter(x=>x.cat==='clothes').map(card).join('');badges()}
 function add(id){if(!P.some(p=>p.id===id))return toast('Product unavailable');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render(current);toast(wish.includes(id)?'Added to wishlist ♥':'Removed from wishlist')}
+const P=[];
 let current=P;
 function category(cat){current=cat==='all'?P:P.filter(x=>x.cat===cat);$('search').value='';render(current);window.scrollTo({top:260,behavior:'smooth'})}
 function searchProducts(){let q=$('search').value.toLowerCase();current=P.filter(x=>x.name.toLowerCase().includes(q));render(current)}
