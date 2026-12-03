@@ -298,9 +298,12 @@ function checkout(){
  `;
 }
 let liveCatalogReady=false,placingOrder=false;
+let qbRefreshInFlight=null;
+async function refreshCustomerSession(){if(!qbRefreshInFlight){qbRefreshInFlight=(async()=>{const t=sessionStorage.getItem('qb_refresh');if(!t)throw Error('Please log in again');await acceptSession(await authRequest('/token?grant_type=refresh_token',{refresh_token:t}));})().finally(()=>{qbRefreshInFlight=null});}return qbRefreshInFlight;}
 async function qbRest(path,body,method='POST'){
  if(!qbToken)throw Error('Please log in again');
- const res=await fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/'+path,{method,headers:{apikey:authKey,Authorization:'Bearer '+qbToken,'Content-Type':'application/json',Prefer:'return=representation'},...(body?{body:JSON.stringify(body)}:{})});
+ const send=()=>fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/'+path,{method,headers:{apikey:authKey,Authorization:'Bearer '+qbToken,'Content-Type':'application/json',Prefer:'return=representation'},...(body?{body:JSON.stringify(body)}:{})});
+ let res=await send();if(res.status===401){await refreshCustomerSession();res=await send();}
  const data=await res.json().catch(()=>null);if(!res.ok)throw Error(data?.message||'Database request failed');return data;
 }
 async function placeOrder(){
