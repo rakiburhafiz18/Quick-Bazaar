@@ -96,7 +96,7 @@ function distanceKm(lat1,lon1,lat2,lon2){
  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 function deliveryStatus(a){
- if(!a||typeof a.lat!=='number'||typeof a.lng!=='number') return {ok:false,unknown:true};
+ if(!a||!Number.isFinite(a.lat)||!Number.isFinite(a.lng)||Math.abs(a.lat)>90||Math.abs(a.lng)>180) return {ok:false,unknown:true};
  const km=distanceKm(STORE.lat,STORE.lng,a.lat,a.lng);
  return {ok:km<=DELIVERY_RADIUS_KM,km};
 }
@@ -158,7 +158,7 @@ restoreAccount();
 function openAddress(){let a=addresses(),sel=localStorage.getItem('qb_selected_address');$('sheet').innerHTML=`<div class="sheethead"><div><h2>📍 Delivery Address</h2><small style="color:var(--muted)">Choose your location • Delivery within 5 km</small></div><button class="close" onclick="closeSheet()">✕</button></div>${a.map(x=>{
  const ds=deliveryStatus(x);
  const status=ds.unknown?'📍 Delivery distance: verify location':(ds.ok?'🟢 '+ds.km.toFixed(1)+' km • Delivery available':'🔴 '+ds.km.toFixed(1)+' km • Outside 5 km');
- return `<div class="address ${x.id===sel?'sel':''}"><b>${x.label||'Address'}</b><p>${x.text}</p><p style="font-weight:800;color:${ds.ok?'var(--green)':ds.unknown?'#7b6a00':'var(--red)'}">${status}</p>${x.id===sel?'<b style="color:var(--green)">✓ Selected</b>':`<button class="secondary" onclick="selectAddress('${x.id}')">Use this address</button>`}</div>`
+ return `<div class="address ${x.id===sel?'sel':''}"><b>${escapeHtml(x.label||'Address')}</b><p>${escapeHtml(x.text)}</p><p style="font-weight:800;color:${ds.ok?'var(--green)':ds.unknown?'#7b6a00':'var(--red)'}">${status}</p>${x.id===sel?'<b style="color:var(--green)">✓ Selected</b>':`<button class="secondary" onclick="selectAddress('${x.id}')">Use this address</button>`}</div>`
 }).join('')}<button class="primary" onclick="addAddressForm()">＋ Add New Address</button><button class="secondary" onclick="useGPS()">◎ Use my current location</button>`;$('overlay').style.display='block'}
 function selectAddress(id){
  const a=addresses().find(x=>x.id===id);
@@ -176,7 +176,7 @@ async function saveAddress(){
  const c=$('acity').value.trim();
  const pin=$('apin').value.trim();
 
- if(!n||ph.replace(/\D/g,'').length!==10||!l||!c||pin.length<5){
+ if(!n||ph.replace(/\D/g,'').length!==10||!l||!c||!/^\d{6}$/.test(pin)){
   return toast('Fill all address details');
  }
 
