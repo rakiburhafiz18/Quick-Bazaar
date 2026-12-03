@@ -141,7 +141,7 @@ const authKey='sb_publishable_M2Yvf-qj8aPmTrMQ1KXsdg_2KI8RYNy';
 let qbToken=null,authBusy=false;
 async function authRequest(path,body,token,method='POST'){
  const r=await fetch(authUrl+path,{method,headers:{apikey:authKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
- const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.msg||data.message||data.error_description||'Authentication failed');return data;
+ const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.msg||data.message||data.error_description||data.error_code||data.error||('Authentication failed (HTTP '+r.status+')'));return data;
 }
 async function acceptSession(data){
  const u=await authRequest('/user',null,data.access_token,'GET');
