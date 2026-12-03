@@ -171,7 +171,7 @@ function selectAddress(id){
  if(!ds.ok){toast('This address is outside the delivery area');return}
  localStorage.setItem('qb_selected_address',id);updateHeader();openAddress();toast('Address selected ✓')
 }
-function addAddressForm(){$('sheet').innerHTML=`<div class="sheethead"><h2>＋ Add Address</h2><button class="close" onclick="openAddress()">✕</button></div><div class="form"><input id="aname" placeholder="Full name"><input id="aphone" placeholder="Mobile number"><textarea id="aline" placeholder="House / street / area"></textarea><input id="acity" placeholder="City / town"><input id="apin" placeholder="PIN code" inputmode="numeric"><button class="primary" onclick="saveAddress()">Save Address</button></div>`}
+function addAddressForm(){$('sheet').innerHTML=`<div class="sheethead"><h2>＋ Add Address</h2><button class="close" onclick="openAddress()">✕</button></div><div class="form"><input id="aname" placeholder="Full name"><input id="aphone" placeholder="Mobile number"><textarea id="aline" placeholder="House / street / area"></textarea><input id="acity" placeholder="City / town"><input id="apin" placeholder="PIN code" inputmode="numeric"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="addressUseGps" style="width:auto" checked> Use my current GPS location for this address</label><small>Uncheck if delivering to a different location.</small><button class="primary" id="saveAddressButton" onclick="saveAddress()">Save Address</button></div>`}
 
 async function saveAddress(){
  const n=$('aname').value.trim();
@@ -184,25 +184,24 @@ async function saveAddress(){
   return toast('Fill all address details');
  }
 
+ const saveButton=$('saveAddressButton');if(saveButton.disabled)return;saveButton.disabled=true;
  toast('Checking address location...');
 
  try{
-  const query=encodeURIComponent(`${l}, ${c}, Assam ${pin}, India`);
-  const res=await fetch(
-   `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${query}`
-  );
-
-  if(!res.ok) throw new Error('Location lookup failed');
-
-  const results=await res.json();
-
-  if(!Array.isArray(results)||!results.length){
-   return toast('Location not found. Check address and PIN code.');
+  await loadDeliveryRadius();
+  let lat,lng;
+  if($('addressUseGps').checked){
+   if(!navigator.geolocation)throw Error('GPS unavailable');
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+   lat=pos.coords.latitude;lng=pos.coords.longitude;
+  }else{
+   const query=encodeURIComponent(l+', '+c+', Assam '+pin+', India');
+   const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+query);
+   if(!res.ok)throw Error('Location lookup failed');
+   const results=await res.json();
+   if(!Array.isArray(results)||!results.length)return toast('Address not found. Use GPS if you are at the delivery address.');
+   lat=Number(results[0].lat);lng=Number(results[0].lon);
   }
-
-  const lat=Number(results[0].lat);
-  const lng=Number(results[0].lon);
-
   if(!Number.isFinite(lat)||!Number.isFinite(lng)){
    return toast('Could not verify address. Please retry.');
   }
@@ -232,8 +231,8 @@ async function saveAddress(){
    toast('Address saved. Estimated location is outside delivery area; verify location.');
   }
  }catch(e){
-  toast('Address location could not be checked. Check internet and retry.');
- }
+  toast('Could not verify location. Allow GPS permission and retry.');
+ }finally{saveButton.disabled=false}
 }
 
 
