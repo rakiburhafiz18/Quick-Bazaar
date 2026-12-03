@@ -125,8 +125,8 @@ function searchProducts(){let q=$('search').value.toLowerCase();current=P.filter
 function home(){window.scrollTo({top:0,behavior:'smooth'})}
 function closeSheet(){$('overlay').style.display='none'}
 
-function deliveryFee(total){return total>0&&total<49?20:0}
-function billLines(total){const fee=deliveryFee(total);return `<div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>${fee?money(fee):'FREE'}</b></div>${fee?`<p style="color:var(--green)">Add ${money(Math.round((49-total)*100)/100)} more for free delivery</p>`:''}<div class="line grand"><span>Total</span><b>${money(total+fee)}</b></div>`}
+function deliveryFee(total){const cents=Math.round(total*100);return cents>0&&cents<4900?20:0}
+function billLines(total){total=Math.round(total*100)/100;const fee=deliveryFee(total);return `<div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>${fee?money(fee):'FREE'}</b></div>${fee?`<p style="color:var(--green)">Add ${money(Math.round((49-total)*100)/100)} more for free delivery</p>`:''}<div class="line grand"><span>Total</span><b>${money(total+fee)}</b></div>`}
 function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${escapeHtml(x.p.img)}" alt="">`:x.p.emoji}</div><div class="ci"><b>${escapeHtml(x.p.name)}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total">${billLines(total)}</div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
 function qty(id,n){if(!cart[id])return;cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
 function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
@@ -249,7 +249,7 @@ function useGPS(){
  },()=>toast('Location permission denied. Please allow location access.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})
 }
 
-async function checkout(){await loadDeliveryRadius();
+async function checkout(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
  if(!user()){
    closeSheet();
    openProfile();
@@ -309,7 +309,7 @@ async function qbRest(path,body,method='POST'){
  let res=await send();if(res.status===401){await refreshCustomerSession();res=await send();}
  const data=await res.json().catch(()=>null);if(!res.ok)throw Error(data?.message||'Database request failed');return data;
 }
-async function placeOrder(){await loadDeliveryRadius();
+async function placeOrder(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
  if(placingOrder)return;
  const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok)return toast('Verify your account and delivery location');
  if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
