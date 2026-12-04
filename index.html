@@ -114,9 +114,9 @@ function save(){localStorage.setItem('qb_cart',JSON.stringify(cart));localStorag
 function badges(){let c=Object.values(cart).reduce((a,b)=>a+b.q,0);$('cartBadge').textContent=c;$('cartBadge').hidden=!c;$('wishBadge').textContent=wish.length;$('wishBadge').hidden=!wish.length}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').style.display='none',2200)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&&p.old>0?Math.round((1-p.price/p.old)*100):0;let id=escapeHtml(JSON.stringify(p.id));return `<article class="card"><div class="photo">${p.img?`<img src="${escapeHtml(p.img)}" loading="lazy" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:escapeHtml(p.emoji)}</div>${off>0?`<span class="off">${off}% OFF</span>`:''}<div class="name">${escapeHtml(p.name)}</div><div><b class="price">${money(p.price)}</b>${off>0?`<span class="old">${money(p.old)}</span>`:''}</div><div class="actions"><button class="add ${q?'on':''}" onclick="add(${id})">${q?'✓ Added':'＋ Add'}</button><button class="heart ${f?'on':''}" onclick="toggleWish(${id})">${f?'♥':'♡'}</button></div></article>`}
+function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&&p.old>0?Math.round((1-p.price/p.old)*100):0;let id=escapeHtml(JSON.stringify(p.id));return `<article class="card"><div class="photo">${p.img?`<img src="${escapeHtml(p.img)}" loading="lazy" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:escapeHtml(p.emoji)}</div>${off>0?`<span class="off">${off}% OFF</span>`:''}<div class="name">${escapeHtml(p.name)}</div><div><b class="price">${money(p.price)}</b>${off>0?`<span class="old">${money(p.old)}</span>`:''}</div><div class="actions"><button class="add ${q?'on':''}" onclick="add(${id})">${p.stock===0?'Out of stock':q?'✓ Added':'＋ Add'}</button><button class="heart ${f?'on':''}" onclick="toggleWish(${id})">${f?'♥':'♡'}</button></div></article>`}
 function render(list=P){$('products').innerHTML=list.map(card).join('');$('trending').innerHTML=P.slice(4,12).map(card).join('');$('fashion').innerHTML=P.filter(x=>x.cat==='clothes').map(card).join('');badges()}
-function add(id){if(!P.some(p=>p.id===id))return toast('Product unavailable');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
+function add(id){const p=P.find(p=>p.id===id);if(!p)return toast('Product unavailable');if((cart[id]?.q||0)>=p.stock)return toast('Stock limit reached');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render(current);toast(wish.includes(id)?'Added to wishlist ♥':'Removed from wishlist')}
 const P=[];
 let current=P;
@@ -128,7 +128,7 @@ function closeSheet(){$('overlay').style.display='none'}
 function deliveryFee(total){const cents=Math.round(total*100);return cents>0&&cents<4900?20:0}
 function billLines(total){total=Math.round(total*100)/100;const fee=deliveryFee(total);return `<div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>${fee?money(fee):'FREE'}</b></div>${fee?`<p style="color:var(--green)">Add ${money(Math.round((49-total)*100)/100)} more for free delivery</p>`:''}<div class="line grand"><span>Total</span><b>${money(total+fee)}</b></div>`}
 function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${escapeHtml(x.p.img)}" alt="">`:x.p.emoji}</div><div class="ci"><b>${escapeHtml(x.p.name)}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total">${billLines(total)}</div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
-function qty(id,n){if(!cart[id])return;cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
+function qty(id,n){if(!cart[id])return;const p=P.find(p=>String(p.id)===String(id));if(n>0&&(!p||cart[id].q+n>p.stock))return toast('Stock limit reached');cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
 function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
 function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
 function orderProgress(status){const steps=['pending','confirmed','preparing','out_for_delivery','delivered'],labels=['Order placed','Confirmed','Preparing','Out for delivery','Delivered'];if(status==='cancelled')return '<p style="color:var(--red)">Order cancelled</p>';const n=steps.indexOf(status);return '<div style="padding:8px 0">'+labels.map((label,i)=>'<p style="color:'+(i<=n?'var(--green)':'var(--muted)')+'">'+(i<=n?'✓':'○')+' '+label+'</p>').join('')+'</div>'}
@@ -267,6 +267,7 @@ async function checkout(){if(!await loadDeliveryRadius())return toast("Delivery 
  const ds = deliveryStatus(addr);
  if (!ds.ok) { toast(ds.unknown ? 'Verify your delivery location first' : 'Outside the delivery area'); return; }
  if (!Object.values(cart).some(x=>P.some(p=>p.id==x.id)&&x.q>0)) return toast('Your cart is empty');
+ if(Object.values(cart).some(x=>!Number.isInteger(x.q)||x.q<1||!P.some(p=>p.id==x.id&&x.q<=p.stock)))return toast('Cart exceeds available stock. Adjust quantities.');
  let total = Object.values(cart).reduce((s,x)=>{
    let p = P.find(y => y.id == x.id);
    return s + (p ? p.price * x.q : 0);
@@ -315,7 +316,7 @@ async function placeOrder(){if(!await loadDeliveryRadius())return toast("Deliver
  if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
  if(a.id==='gps')return toast('Add a complete delivery address with name and phone first');
  const items=Object.values(cart).map(x=>({id:Number(x.id),q:Number(x.q)}));
- if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id)))return toast('Invalid or empty cart');
+ if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id&&x.q<=p.stock)))return toast('Invalid or empty cart');
  placingOrder=true;const btn=document.querySelector('button[onclick="placeOrder()"]');if(btn){btn.disabled=true;btn.textContent='Placing order…'}
  try{
  const fingerprint=JSON.stringify([u.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
@@ -353,6 +354,7 @@ async function loadLiveProducts(){
   const live=rows.map((p,i)=>({
    id:p.id??('live-'+i),
    name:p.name||'Product',
+   stock:Number.isSafeInteger(p.stock)&&p.stock>=0?p.stock:0,
    price:Number(p.price||0),
    old:Number(p.old_price||p.mrp||p.price||0),
    cat:String(p.category||'grocery').toLowerCase(),
