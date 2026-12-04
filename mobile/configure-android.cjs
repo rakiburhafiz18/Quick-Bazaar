@@ -28,3 +28,26 @@ styles = styles.replace(launchTheme, (_, open, body, close) => {
   return open + body + close;
 });
 fs.writeFileSync(stylesFile,styles);
+
+// Close customer sheets before leaving the Android activity.
+const activity = 'android/app/src/main/java/in/quickbazaar/customer/MainActivity.java';
+fs.writeFileSync(activity, `package in.quickbazaar.customer;
+import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {
+  @Override public void onCreate(Bundle state) {
+    super.onCreate(state);
+    getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+      @Override public void handleOnBackPressed() {
+        getBridge().getWebView().evaluateJavascript("(function(){var e=document.getElementById('overlay');if(e&&getComputedStyle(e).display!=='none'){e.style.display='none';return true;}return false;})()", result -> {
+          if (!"true".equals(result)) {
+            if (getBridge().getWebView().canGoBack()) getBridge().getWebView().goBack();
+            else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); setEnabled(true); }
+          }
+        });
+      }
+    });
+  }
+}
+`);
