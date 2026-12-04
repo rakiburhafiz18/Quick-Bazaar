@@ -57,15 +57,7 @@ header{position:sticky;top:0;z-index:50;background:var(--green);color:#fff;paddi
 
 <section class="section"><div class="head"><h2>Best Sellers</h2><button class="see" onclick="category('all')">See all</button></div><div id="products" class="row"></div></section>
 
-<section class="section"><div class="head"><h2>Hot Deals</h2></div><div class="deals">
- <div class="deal d1"><b>Up to 50% OFF</b>Fresh & Grocery</div>
- <div class="deal d2"><b>30% OFF</b>Beauty essentials</div>
- <div class="deal d3"><b>Best Prices</b>Electronics</div>
- <div class="deal d4"><b>50% OFF</b>Fashion</div>
-</div></section>
 
-<section class="section"><div class="head"><h2>Trending Products</h2></div><div id="trending" class="row"></div></section>
-<section class="section"><div class="head"><h2>Trending Fashion</h2></div><div id="fashion" class="row"></div></section>
 </div>
 
 <div style="padding:18px 12px 86px;text-align:center;color:#7a847e;font-size:9px">
@@ -115,7 +107,7 @@ function badges(){let c=Object.values(cart).reduce((a,b)=>a+b.q,0);$('cartBadge'
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').style.display='none',2200)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&&p.old>0?Math.round((1-p.price/p.old)*100):0;let id=escapeHtml(JSON.stringify(p.id));return `<article class="card"><div class="photo">${p.img?`<img src="${escapeHtml(p.img)}" loading="lazy" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:escapeHtml(p.emoji)}</div>${off>0?`<span class="off">${off}% OFF</span>`:''}<div class="name">${escapeHtml(p.name)}</div><div><b class="price">${money(p.price)}</b>${off>0?`<span class="old">${money(p.old)}</span>`:''}</div><div class="actions"><button class="add ${q?'on':''}" onclick="add(${id})">${p.stock===0?'Out of stock':q?'✓ Added':'＋ Add'}</button><button class="heart ${f?'on':''}" onclick="toggleWish(${id})">${f?'♥':'♡'}</button></div></article>`}
-function render(list=P){$('products').innerHTML=list.map(card).join('');$('trending').innerHTML=P.slice(4,12).map(card).join('');$('fashion').innerHTML=P.filter(x=>x.cat==='clothes').map(card).join('');badges()}
+function render(list=P){$('products').innerHTML=list.map(card).join('');badges()}
 function add(id){const p=P.find(p=>p.id===id);if(!p)return toast('Product unavailable');if((cart[id]?.q||0)>=p.stock)return toast('Stock limit reached');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render(current);toast(wish.includes(id)?'Added to wishlist ♥':'Removed from wishlist')}
 const P=[];
