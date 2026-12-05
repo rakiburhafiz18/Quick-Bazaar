@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a8f45"><meta name="description" content="Quick Bazaar — fresh groceries and daily essentials delivered within 5 km of our dark store."><meta name="mobile-web-app-capable" content="yes">
+<title>Quick Bazaar — Fresh groceries, delivered fast</title>
+<style>
+:root{--green:#07883f;--dark:#086b34;--lime:#dfff73;--bg:#f6f8f6;--card:#fff;--text:#17221c;--muted:#68736d;--line:#e5ebe6;--red:#e53945}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text);padding-bottom:76px}button,input{font:inherit}button{border:0;cursor:pointer}.wrap{max-width:760px;margin:auto}
+header{position:sticky;top:0;z-index:50;background:var(--green);color:#fff;padding:13px 12px 12px;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #0002}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:900;font-size:23px;white-space:nowrap}.brand i{font-style:normal;color:var(--lime)}.loc{min-width:0;display:flex;align-items:center;gap:5px;color:#fff;background:transparent;text-align:left}.loc .pin{font-size:17px}.loc small{display:block;font-size:8px;opacity:.8}.loc b{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.profile{width:38px;height:38px;border-radius:12px;background:#ffffff1c;color:#fff;font-size:19px}.search{display:flex;align-items:center;gap:8px;background:#fff;color:#68736d;border-radius:13px;margin-top:11px;padding:10px 12px}.search input{border:0;outline:0;width:100%;font-size:13px}.cats{display:flex;gap:9px;overflow:auto;background:#fff;padding:11px 10px 8px}.cat{min-width:69px;text-align:center;font-size:10px;font-weight:700}.caticon{height:50px;border-radius:14px;background:#e8f7eb;display:grid;place-items:center;font-size:25px;margin-bottom:4px}
+.hero{margin:10px;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#dfffd0,#b6ed91);position:relative}.hero img{width:100%;height:auto;min-height:0;max-height:none;object-fit:contain;display:block}.hero .fallback{min-height:175px}.hero .fallback{padding:24px}.hero h1{font-size:25px;line-height:1.02;margin:0;max-width:230px}.hero h1 span{color:var(--green);font-size:35px}.hero p{font-size:11px;font-weight:700}.hero button{background:var(--green);color:#fff;border-radius:20px;padding:9px 15px;font-weight:800}.hero .bike{position:absolute;right:5px;bottom:-4px;font-size:86px}
+.section{padding:7px 10px 3px}.head{display:flex;justify-content:space-between;align-items:center;margin:5px 0 8px}.head h2{font-size:18px;margin:0}.see{color:var(--green);font-size:11px;font-weight:800}.row{display:flex;gap:9px;overflow:auto;padding-bottom:7px}.card{min-width:145px;width:145px;background:#fff;border:1px solid #edf1ed;border-radius:15px;padding:8px;position:relative;box-shadow:0 2px 9px #0000000a}.photo{height:98px;border-radius:11px;background:#f3f6f3;display:grid;place-items:center;font-size:55px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain}.off{position:absolute;top:8px;right:7px;background:var(--red);color:#fff;border-radius:7px;padding:4px 5px;font-size:8px;font-weight:900}.name{font-size:11px;font-weight:800;line-height:14px;min-height:29px;margin-top:7px}.price{font-size:15px;font-weight:900}.old{font-size:10px;color:#999;text-decoration:line-through;margin-left:3px}.actions{display:flex;gap:5px;margin-top:6px}.add{flex:1;border:1px solid #a8dcb8;background:#edf9ef;color:var(--green);border-radius:9px;padding:7px;font-size:11px;font-weight:900}.add.on{background:var(--green);color:#fff}.heart{width:34px;background:#fff;border:1px solid #dfe8e1;border-radius:9px;font-size:17px;color:var(--green)}.heart.on{background:#ffe9ec;color:var(--red)}
+.deals{display:flex;gap:9px;overflow:auto}.deal{min-width:185px;height:100px;border-radius:16px;padding:12px;font-weight:800}.deal b{display:block;font-size:19px;margin-bottom:4px}.d1{background:#ffe1e5}.d2{background:#fff1b8}.d3{background:#dceeff}.d4{background:#eedfff}
+.bottom{position:fixed;z-index:60;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}.nav{position:relative;text-align:center;color:#69736d;font-size:9px;font-weight:700}.nav .ico{font-size:22px;line-height:24px}.nav.active{color:var(--green)}.badge{position:absolute;top:-2px;right:3px;background:var(--red);color:#fff;border-radius:10px;padding:2px 5px;font-size:8px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:100}.sheet{position:absolute;bottom:0;left:0;right:0;max-height:86vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:17px}.sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sheethead h2{margin:0;font-size:20px}.close{width:34px;height:34px;border-radius:50%;background:#eee}.empty{text-align:center;padding:35px 10px;color:var(--muted)}.empty div{font-size:48px;margin-bottom:8px}.cartline{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.mini{width:54px;height:54px;border-radius:11px;background:#f3f6f3;display:grid;place-items:center;font-size:28px;overflow:hidden}.mini img{width:100%;height:100%;object-fit:contain}.ci{flex:1}.ci b{display:block;font-size:12px}.ci span{font-size:13px;font-weight:900}.qty{display:flex;align-items:center;gap:7px}.qty button{width:28px;height:28px;border-radius:8px;background:#eaf7ed;color:var(--green);font-weight:900}.total{background:#f6f8f6;border-radius:13px;padding:12px;margin-top:12px}.line{display:flex;justify-content:space-between;font-size:13px;margin:5px 0}.grand{border-top:1px solid #ddd;padding-top:9px;margin-top:8px;font-size:17px;font-weight:900}.primary{width:100%;background:var(--green);color:#fff;border-radius:12px;padding:13px;margin-top:10px;font-weight:900}.secondary{width:100%;background:#eaf7ed;color:var(--green);border-radius:12px;padding:12px;margin-top:8px;font-weight:900}.form{background:#f6f8f6;padding:13px;border-radius:14px}.form input,.form textarea{width:100%;border:1px solid #dce5de;border-radius:10px;background:#fff;padding:11px;margin:5px 0 8px;outline:0}.address{border:1px solid #dbe5de;border-radius:14px;padding:12px;margin:8px 0}.address.sel{border:2px solid var(--green);background:#f1fff4}.address b{font-size:12px}.address p{font-size:11px;color:var(--muted);line-height:17px}.pay{display:flex;gap:9px;align-items:center;border:1px solid #dbe5de;border-radius:11px;padding:12px;margin:7px 0;font-size:12px}.toast{display:none;position:fixed;z-index:150;bottom:82px;left:50%;transform:translateX(-50%);background:#17221c;color:#fff;border-radius:22px;padding:10px 15px;font-size:12px;white-space:nowrap}
+@media (max-width:600px){.hero{margin:10px;border-radius:18px}.hero img{width:100%;height:auto}.hero .fallback{padding:22px;min-height:175px}}
+@media (min-width:601px){.wrap{max-width:900px}.hero img{width:100%;height:auto}.hero{max-height:none}}
+.qb-account-menu{display:flex;flex-direction:column;border:1px solid #e5ebe6;border-radius:14px;overflow:hidden;background:white}.qb-account-row{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:white;color:#203329;border:0;border-bottom:1px solid #e5ebe6;border-radius:0;padding:17px 15px;font-size:16px;font-weight:600;cursor:pointer}.qb-account-row:last-child{border-bottom:0;color:#a33}.qb-account-icon{width:26px;text-align:center;color:#087f3e;font-size:21px}.qb-account-arrow{margin-left:auto;color:#78867d;font-size:23px}
+/* Mobile storefront polish */
+body{background:#f5f7f6;padding-bottom:calc(82px + env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{background:transparent;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus-visible{outline:2px solid #07883f;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
+header{border-radius:0 0 18px 18px;padding:14px 14px 13px}.brand{font-size:clamp(18px,5vw,25px);letter-spacing:-.7px}.profile{display:grid;place-items:center;flex-shrink:0}.search{min-height:44px}.search input{font-size:14px}.cats{gap:12px;padding:14px 12px;scrollbar-width:none}.cat{color:var(--text);min-width:62px;padding:0;background:transparent;font-size:11px}.caticon{height:54px;border:1px solid #e2eee5;border-radius:16px}.section{padding:12px 12px 4px}.head h2{font-size:20px;letter-spacing:-.5px}.see{padding:8px 10px;background:#e5f5eb;border-radius:20px;font-size:12px}.card{min-width:156px;width:156px;padding:10px;border-radius:16px;box-shadow:0 2px 8px #173e2310}.photo{height:115px;background:#fff}.name{font-size:13px;line-height:17px;min-height:34px}.price{font-size:18px}.add{min-height:40px;background:#087e3e;color:white;border:1px solid #087e3e;font-size:13px}.heart{min-height:40px;width:40px}.bottom{height:calc(66px + env(safe-area-inset-bottom));padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #1635220b}.nav{flex:1;min-width:0;min-height:48px;background:transparent;border-radius:12px;padding:4px 2px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.nav .ico{display:grid;place-items:center;width:44px;height:27px;border-radius:20px}.nav.active .ico{background:#e2f5e9}.primary,.secondary{min-height:46px}.qty button{min-width:32px;min-height:32px}.row{scrollbar-width:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="top">
+  <div class="brand">Quick <i>Bazaar</i></div>
+  <button class="loc" onclick="openAddress()"><span class="pin">📍</span><span><small>Deliver to</small><b id="headerAddress">Juria Bazar, Assam</b></span>›</button>
+  <button class="profile" aria-label="Account" onclick="openProfile()"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
+ </div>
+ <label class="search">🔎 <input id="search" placeholder="Search groceries, fruits, fashion..." oninput="searchProducts()"></label>
+</header>
+
+<div class="cats">
+ <button class="cat" onclick="category('all')"><div class="caticon">🛒</div>All</button>
+ <button class="cat" onclick="category('grocery')"><div class="caticon">🌾</div>Grocery</button>
+ <button class="cat" onclick="category('fresh')"><div class="caticon">🍎</div>Fresh</button>
+ <button class="cat" onclick="category('beauty')"><div class="caticon">🧴</div>Beauty</button>
+ <button class="cat" onclick="category('home')"><div class="caticon">🏠</div>Home</button>
+ <button class="cat" onclick="category('electronics')"><div class="caticon">📱</div>Electronics</button>
+ <button class="cat" onclick="category('clothes')"><div class="caticon">👕</div>Fashion</button>
+</div>
+<section class="hero qb-carousel" aria-label="Advertisements">
+<div id="qbSlides" class="qb-slides" tabindex="0" aria-label="Swipe to browse advertisements">
+<div class="qb-slide"><img src="hero-banner.jpg" alt="Quick Bazaar groceries" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="qb-ad" hidden><h1>Fresh Groceries</h1><p>Explore Quick Bazaar</p><button onclick="category('all')">Shop now</button></div></div>
+<div class="qb-slide qb-ad qb-fresh"><h1>Fresh &amp; Dairy</h1><p>Discover everyday essentials</p><button onclick="category('fresh')">Explore now</button></div>
+<div class="qb-slide qb-ad qb-beauty"><h1>Beauty &amp; Care</h1><p>Explore personal care products</p><button onclick="category('beauty')">Shop now</button></div>
+</div><div id="qbDots" class="qb-dots" aria-label="Choose advertisement"></div><button id="qbPause" type="button" class="qb-pause" aria-label="Pause advertisements">Ⅱ</button>
+</section>
+<style>
+.qb-carousel{position:relative}.qb-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.qb-slides::-webkit-scrollbar{display:none}.qb-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:2.3;min-height:155px;position:relative;overflow:hidden}.qb-slide img{width:100%;height:100%;object-fit:cover}.qb-carousel.hero{margin:8px 0;border-radius:0}.qb-slide{min-height:0;aspect-ratio:30/13}.qb-slide [hidden]{display:none!important}.qb-ad{padding:20px;background:#dff5d9;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.qb-slide>.qb-ad{position:absolute;inset:0}.qb-fresh{background:#e4f3ff}.qb-beauty{background:#fce5ef}.qb-dots{display:flex;justify-content:center;gap:8px;padding:7px;background:#fff}.hero .qb-dots button{width:9px;height:9px;padding:0;background:#b7c4bb;border:0;border-radius:50%}.hero .qb-dots button[aria-current=true]{background:#087f3e}.hero .qb-pause{position:absolute;right:8px;bottom:24px;padding:4px 9px;background:#fff;color:#087f3e}
+</style>
+<script>
+(()=>{const track=document.getElementById('qbSlides'),dots=document.getElementById('qbDots'),pause=document.getElementById('qbPause');let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,touching=false,last=Date.now();let slides=[...track.children];const fallback=track.innerHTML;function mark(){[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)))}function go(i){index=(i+slides.length)%slides.length;track.scrollTo({left:index*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});last=Date.now();mark()}function buildDots(){dots.replaceChildren();slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Advertisement '+(i+1));b.onclick=()=>go(i);dots.append(b)});mark()}buildDots();track.addEventListener('scroll',()=>{index=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));last=Date.now();mark()},{passive:true});track.addEventListener('pointerdown',()=>{touching=true;last=Date.now()});window.addEventListener('pointerup',()=>{touching=false;last=Date.now()});window.addEventListener('pointercancel',()=>{touching=false;last=Date.now()});function update(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Resume advertisements':'Pause advertisements')}pause.onclick=()=>{paused=!paused;last=Date.now();update()};update();mark();let adSignature=null;async function refreshAds(){try{const res=await fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/qb_advertisements?select=id,title,image_data,category,sort_order&order=sort_order.asc,id.asc',{headers:{apikey:authKey},cache:'no-store'});if(!res.ok)return;const ads=await res.json();const sig=JSON.stringify(ads);if(sig===adSignature)return;adSignature=sig;if(!ads.length){track.innerHTML=fallback}else{track.replaceChildren();for(const ad of ads){const el=document.createElement('div');el.className='qb-slide';const img=document.createElement('img');img.src=ad.image_data;img.alt=ad.title;img.style.objectFit='cover';el.append(img);el.onclick=()=>category(ad.category);track.append(el)}}slides=[...track.children];index=0;track.scrollLeft=0;buildDots();last=Date.now()}catch(e){}}setTimeout(refreshAds,1000);setInterval(refreshAds,60000);setInterval(()=>{if(!paused&&!touching&&!document.hidden&&track.clientWidth&&Date.now()-last>=4000)go(index+1)},200)})();
+</script>
+<div id="homeTrust" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 10px 5px">
+ <div style="background:#fff;border:1px solid #e7eee8;border-radius:12px;padding:9px 6px;text-align:center;font-size:9px;font-weight:800">🚚<br><span style="color:#5f6c64">Fast Delivery</span></div>
+ <div style="background:#fff;border:1px solid #e7eee8;border-radius:12px;padding:9px 6px;text-align:center;font-size:9px;font-weight:800">🔒<br><span style="color:#5f6c64">Secure Checkout</span></div>
+ <div style="background:#fff;border:1px solid #e7eee8;border-radius:12px;padding:9px 6px;text-align:center;font-size:9px;font-weight:800">↩️<br><span style="color:#5f6c64">Easy Support</span></div>
+</div>
+
+<section class="section" id="bestSection" hidden><div class="head"><h2>Best Sellers</h2><button class="see" onclick="category('best')">See all</button></div><div id="bestProducts" class="row"></div></section><section class="section" id="catalogSection"><div class="head"><button id="categoryBack" hidden onclick="home()" aria-label="Back to home">←</button><h2 id="catalogTitle">All Products</h2></div><div class="catalog-layout"><aside id="subRail" hidden></aside><div id="products" class="row catalog-grid"></div></div></section><style>.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.catalog-grid .card{width:100%;min-width:0;box-sizing:border-box}.catalog-grid .photo img{min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}#bestSection[hidden],#subRail[hidden],#categoryBack[hidden]{display:none!important}.category-view .cats,.category-view .qb-carousel,.category-view #homeTrust,.category-view header .top{display:none!important}.catalog-layout{display:flex;gap:8px;align-items:flex-start}.catalog-layout #products{flex:1;min-width:0}.category-view #subRail{width:82px;flex-shrink:0;position:sticky;top:65px;max-height:70vh;overflow:auto;background:#fff;border-radius:12px}.sub-button{display:block;width:100%;padding:12px 3px;font-size:11px;border:0;background:white;color:#35433a;overflow-wrap:anywhere}.sub-button.selected{background:#e1f4e7;color:#087e3e;font-weight:800;border-left:3px solid #087e3e}.category-view .card{padding:6px}.category-view .actions{gap:3px}.category-view .heart{width:28px;flex-shrink:0}.category-view .add{font-size:11px;padding:4px}.category-view .name{overflow-wrap:anywhere}.category-view #catalogSection{padding:8px}.category-view #categoryBack{padding:8px;background:#e5f5eb;border-radius:9px}.category-view .head{justify-content:flex-start;gap:10px}</style>
+
+
+</div>
+
+<nav class="bottom">
+ <button class="nav active" onclick="home()"><div class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></div>Home</button>
+ <button class="nav" onclick="openCategories()"><div class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>Categories</button>
+ <button class="nav" onclick="openWishlist()"><div class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6c0 4-8.8 10.4-8.8 10.4S3.2 12.6 3.2 8.6a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/></svg></div>Wishlist<span id="wishBadge" class="badge" hidden>0</span></button>
+ <button class="nav" onclick="openOrders()"><div class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>Orders</button>
+ <button class="nav" onclick="openCart()"><div class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>Cart<span id="cartBadge" class="badge" hidden>0</span></button>
+</nav>
+
+<div id="overlay" class="overlay" onclick="if(event.target===this)closeSheet()"><div id="sheet" class="sheet"></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const QB_CONFIG={brand:'Quick Bazaar',deliveryRadiusKm:5,mode:'production-ready'};
+const STORE={lat:26.451263,lng:92.650280,name:'Theo Tangani, Assam'};
+let DELIVERY_RADIUS_KM=5;
+async function loadDeliveryRadius(){try{const r=await fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/delivery_settings?id=eq.1&select=extended,radius_km',{headers:{apikey:authKey},cache:'no-store'});if(!r.ok)throw Error('Settings unavailable');const [d]=await r.json();if(!d)throw Error('Settings missing');DELIVERY_RADIUS_KM=d.extended?(d.radius_km??Infinity):5;return true}catch(e){return false}}
+function radiusLabel(){return Number.isFinite(DELIVERY_RADIUS_KM)?DELIVERY_RADIUS_KM+' km':'extended delivery area'}
+
+function distanceKm(lat1,lon1,lat2,lon2){
+ const R=6371,rad=Math.PI/180;
+ const dLat=(lat2-lat1)*rad,dLon=(lon2-lon1)*rad;
+ const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function deliveryStatus(a){
+ if(!a||!Number.isFinite(a.lat)||!Number.isFinite(a.lng)||Math.abs(a.lat)>90||Math.abs(a.lng)>180) return {ok:false,unknown:true};
+ const km=distanceKm(STORE.lat,STORE.lng,a.lat,a.lng);
+ return {ok:km<=DELIVERY_RADIUS_KM,km};
+}
+
+
+let cart=JSON.parse(localStorage.getItem('qb_cart')||'{}');
+let wish=JSON.parse(localStorage.getItem('qb_wishlist')||'[]');
+
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+n.toLocaleString('en-IN');
+function save(){localStorage.setItem('qb_cart',JSON.stringify(cart));localStorage.setItem('qb_wishlist',JSON.stringify(wish));badges()}
+function badges(){let c=Object.values(cart).reduce((a,b)=>a+b.q,0);$('cartBadge').textContent=c;$('cartBadge').hidden=!c;$('wishBadge').textContent=wish.length;$('wishBadge').hidden=!wish.length}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').style.display='none',2200)}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&&p.old>0?Math.round((1-p.price/p.old)*100):0;let id=escapeHtml(JSON.stringify(p.id));return `<article class="card"><div class="photo">${p.img?`<img src="${escapeHtml(p.img)}" loading="lazy" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:escapeHtml(p.emoji)}</div>${off>0?`<span class="off">${off}% OFF</span>`:''}<div class="name">${escapeHtml(p.name)}</div><div><b class="price">${money(p.price)}</b>${off>0?`<span class="old">${money(p.old)}</span>`:''}</div><div class="actions"><button class="add ${q?'on':''}" onclick="add(${id})">${p.stock===0?'Out of stock':q?'✓ Added':'＋ Add'}</button><button class="heart ${f?'on':''}" onclick="toggleWish(${id})">${f?'♥':'♡'}</button></div></article>`}
+function render(list=P){categoryLayout();const best=P.filter(p=>p.best&&p.stock>0);$('bestSection').hidden=mode!=='home'||!best.length;$('bestProducts').innerHTML=best.map(card).join('');$('products').innerHTML=list.length?list.map(card).join(''):'<p style="grid-column:1/-1;text-align:center;padding:30px 5px">Coming Soon<br>No products available yet.</p>';badges()}
+function add(id){const p=P.find(p=>p.id===id);if(!p)return toast('Product unavailable');if((cart[id]?.q||0)>=p.stock)return toast('Stock limit reached');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
+function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render(current);toast(wish.includes(id)?'Added to wishlist ♥':'Removed from wishlist')}
+const P=[];
+let current=P,mode='home',sub='all';
+const subGroups={beauty:['Skin Care','Body Lotion','Hair Care','Hair Oil','Shampoo','Face Wash','Soap','Bath & Body','Makeup','Perfume'],grocery:['Rice & Grains','Dry Fruits','Oil & Ghee','Snacks','Beverages'],fresh:['Fruits','Vegetables','Dairy'],home:['Cleaning','Kitchen','Home Decor'],electronics:['Accessories','Mobile Accessories'],clothes:['Men','Women','Kids']};
+function productSub(p){if(p.sub)return p.sub;const n=p.name.toLowerCase();if(p.cat==='beauty'){if(/body lotion|body milk|cocoa glow|aloe fresh|deep nourish|advanced repair|shea smooth/.test(n))return 'Body Lotion';if(/hair oil/.test(n))return 'Hair Oil';if(/shampoo/.test(n))return 'Shampoo';if(/conditioner/.test(n))return 'Hair Care';if(/face wash/.test(n))return 'Face Wash';if(/soap/.test(n))return 'Soap';if(/body wash/.test(n))return 'Bath & Body';if(/perfume|deodorant/.test(n))return 'Perfume';if(/face|serum|cream|sunscreen/.test(n))return 'Skin Care'}return 'Other'}
+function categoryLayout(){const active=!['home','search'].includes(mode);document.body.classList.toggle('category-view',active);$('categoryBack').hidden=!active;const rail=$('subRail');rail.hidden=!active||['all','best'].includes(mode);rail.replaceChildren();if(!rail.hidden){const labels=['All',...new Set([...(subGroups[mode==='homegoods'?'home':mode]||[]),...P.filter(p=>p.cat===(mode==='homegoods'?'home':mode)).map(productSub)])];labels.forEach(label=>{const b=document.createElement('button');b.className='sub-button'+(sub.toLowerCase()===label.toLowerCase()?' selected':'');b.textContent=label;b.onclick=()=>{sub=label;current=catalogList();render(current);window.scrollTo(0,0)};rail.append(b)})}}
+function catalogList(){if(mode==='home'||mode==='all')return P;if(mode==='best')return P.filter(p=>p.best&&p.stock>0);if(mode==='search'){const q=$('search').value.toLowerCase();return P.filter(p=>p.name.toLowerCase().includes(q))}return P.filter(p=>p.cat===(mode==='homegoods'?'home':mode)&&(sub.toLowerCase()==='all'||productSub(p).toLowerCase()===sub.toLowerCase()))}
+function category(cat){if(!location.pathname.endsWith('/category.html')){location.href='category.html?cat='+encodeURIComponent(cat);return}mode=cat==='home'?'homegoods':cat;sub='all';if(location.hash!=='#category='+encodeURIComponent(cat))history.pushState(null,'','#category='+encodeURIComponent(cat));$('search').value='';$('catalogTitle').textContent=({all:'All Products',best:'Best Sellers',grocery:'Grocery',fresh:'Fresh',beauty:'Beauty',home:'Home Essentials',electronics:'Electronics',clothes:'Fashion',gifting:'Gifting',other:'Other'})[cat]||'Products';current=catalogList();render(current);window.scrollTo(0,0)}
+function searchProducts(){mode=$('search').value.trim()?'search':'home';$('catalogTitle').textContent=mode==='search'?'Search Results':'All Products';current=catalogList();render(current)}
+function home(){if(location.pathname.endsWith('/category.html')){location.href='index.html';return}if(location.hash)history.pushState(null,'',location.pathname+location.search);mode='home';sub='all';$('search').value='';$('catalogTitle').textContent='All Products';current=P;render(current);window.scrollTo({top:0,behavior:'smooth'})}
+function closeSheet(){$('overlay').style.display='none'}
+
+function deliveryFee(total){const cents=Math.round(total*100);return cents>0&&cents<4900?20:0}
+function billLines(total){total=Math.round(total*100)/100;const fee=deliveryFee(total);return `<div class="line"><span>Subtotal</span><b>${money(total)}</b></div><div class="line"><span>Delivery</span><b>${fee?money(fee):'FREE'}</b></div>${fee?`<p style="color:var(--green)">Add ${money(Math.round((49-total)*100)/100)} more for free delivery</p>`:''}<div class="line grand"><span>Total</span><b>${money(total+fee)}</b></div>`}
+function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${escapeHtml(x.p.img)}" alt="">`:x.p.emoji}</div><div class="ci"><b>${escapeHtml(x.p.name)}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total">${billLines(total)}</div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
+function qty(id,n){if(!cart[id])return;const p=P.find(p=>String(p.id)===String(id));if(n>0&&(!p||cart[id].q+n>p.stock))return toast('Stock limit reached');cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
+function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
+function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion'],['gifting','🎁 Gifting'],['other','📦 Other'],['all','All Products']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
+function orderProgress(status){const steps=['pending','confirmed','preparing','out_for_delivery','delivered'],labels=['Order placed','Confirmed','Preparing','Out for delivery','Delivered'];if(status==='cancelled')return '<p style="color:var(--red)">Order cancelled</p>';const n=steps.indexOf(status);return '<div style="padding:8px 0">'+labels.map((label,i)=>'<p style="color:'+(i<=n?'var(--green)':'var(--muted)')+'">'+(i<=n?'✓':'○')+' '+label+'</p>').join('')+'</div>'}
+async function openOrders(){if(!user())return openProfile();const owner=user().id;if(user()?.id!==owner||!marker.isConnected||$('overlay').style.display==='none')return;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div><p>Loading orders…</p>';$('overlay').style.display='block';const marker=document.createElement('span');marker.hidden=true;$('sheet').append(marker);try{const rows=await qbRest('orders?select=id,status,total,delivery_fee,created_at,order_items(product_name,quantity)&user_id=eq.'+encodeURIComponent(owner)+'&order=created_at.desc',null,'GET');$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div>'+ (rows.length?rows.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity).join(' • ')}</p><b>${money(Number(o.total))}</b>${orderProgress(o.status)}</div>`).join(''):'<p>No orders yet</p>')}catch(e){if(user()?.id===owner&&marker.isConnected){marker.hidden=false;marker.textContent=e.message||'Unable to load orders. Tap Refresh to retry.';}}}
+let qbAccount=null; function user(){return qbAccount}
+function addresses(){return JSON.parse(localStorage.getItem('qb_addresses')||'[]')}
+function setAddresses(a){localStorage.setItem('qb_addresses',JSON.stringify(a))}
+function selected(){let id=localStorage.getItem('qb_selected_address');return addresses().find(x=>x.id===id)}
+function updateHeader(){let a=selected();$('headerAddress').textContent=a?(a.short||a.text.split('\n')[0].slice(0,28)):'Juria Bazar, Assam'}
+
+const authUrl='https://iyymngisowylexljykpo.supabase.co/auth/v1';
+const authKey='sb_publishable_M2Yvf-qj8aPmTrMQ1KXsdg_2KI8RYNy';
+let qbToken=null,authBusy=false;
+async function authRequest(path,body,token,method='POST'){
+ const r=await fetch(authUrl+path,{method,headers:{apikey:authKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.msg||data.message||data.error_description||data.error_code||data.error||('Authentication failed (HTTP '+r.status+')'));return data;
+}
+async function acceptSession(data){
+ const u=await authRequest('/user',null,data.access_token,'GET');
+ qbToken=data.access_token;qbAccount={id:u.id,name:u.user_metadata?.full_name||u.email,email:u.email};
+ sessionStorage.setItem('qb_refresh',data.refresh_token);localStorage.removeItem('qb_user');
+}
+async function restoreAccount(){const t=sessionStorage.getItem('qb_refresh');if(!t)return;try{await acceptSession(await authRequest('/token?grant_type=refresh_token',{refresh_token:t}));}catch(e){sessionStorage.removeItem('qb_refresh');qbAccount=null;qbToken=null;}}
+function openSupport(){$('sheet').innerHTML='<div class="sheethead"><h2>Customer Care</h2><button class="close" onclick="closeSheet()">✕</button></div><p style="color:#64748b;margin:0 0 18px">Need help with your order? Contact Quick Bazaar.</p><div style="display:grid;gap:12px">'+[['☎','Call us','+91 98648 13798','tel:+919864813798'],['💬','WhatsApp','+91 98648 13798','https://wa.me/919864813798'],['✉','Email us','officialquickbazaar@gmail.com','mailto:officialquickbazaar@gmail.com']].map(([icon,label,value,href])=>'<a href="'+href+'" style="display:flex;align-items:center;gap:12px;padding:15px 12px;border:1px solid #dce9df;border-radius:14px;background:#f5faf6;color:#143d26;text-decoration:none"><span style="display:grid;place-items:center;background:#e0f2e5;border-radius:12px;width:42px;height:42px;flex-shrink:0;font-size:22px">'+icon+'</span><span style="flex:1;min-width:0"><strong style="display:block;font-size:15px">'+label+'</strong><span style="display:block;font-size:14px;overflow-wrap:anywhere;margin-top:4px">'+value+'</span></span><span aria-hidden="true">›</span></a>').join('')+'</div>';$('overlay').style.display='block'}
+async function resendVerification(){const email=$('lemail').value.trim();if(!email.includes('@'))return toast('Enter your registered email');try{await authRequest('/resend',{type:'signup',email});toast('Verification requested. Check inbox and spam.')}catch(e){toast(e.message)}}
+function openProfileDetails(){const u=user();if(!u)return openProfile();$('sheet').innerHTML='<div class="sheethead"><h2>Profile</h2><button class="close" onclick="openProfile()">‹</button></div><div class="address"><b>'+escapeHtml(u.name)+'</b><p>'+escapeHtml(u.email)+'</p></div>';$('overlay').style.display='block'}
+function openProfile(signup=false){let u=user();$('sheet').innerHTML=u?`<div class="sheethead"><h2>👤 My Account</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="qb-account-menu"><button class="qb-account-row" onclick="openProfileDetails()"><span class="qb-account-icon">👤</span><span>Profile</span><span class="qb-account-arrow">›</span></button><button class="qb-account-row" onclick="openAddress()"><span class="qb-account-icon">📍</span><span>Saved Address</span><span class="qb-account-arrow">›</span></button><button class="qb-account-row" onclick="openOrders()"><span class="qb-account-icon">▤</span><span>Orders</span><span class="qb-account-arrow">›</span></button><button class="qb-account-row" onclick="openWishlist()"><span class="qb-account-icon">♡</span><span>Wishlist</span><span class="qb-account-arrow">›</span></button><button class="qb-account-row" onclick="openSupport()"><span class="qb-account-icon">☏</span><span>Customer Care</span><span class="qb-account-arrow">›</span></button><button class="qb-account-row" onclick="logoutAccount()"><span class="qb-account-icon">↪</span><span>Logout</span><span class="qb-account-arrow">›</span></button></div>`: `<div class="sheethead"><h2>Customer login</h2><button class="close" onclick="closeSheet()">✕</button></div><div class="form"><input id="lemail" type="email" autocomplete="email" placeholder="Gmail / Email address"><input id="lpassword" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)"><button class="primary" onclick="login()">Login</button><button class="secondary" onclick="login(true)">Create account</button><button class="secondary" onclick="resendVerification()">Resend verification email</button></div>`;$('overlay').style.display='block'}
+async function login(signup=false){if(authBusy)return;const email=$('lemail').value.trim(),password=$('lpassword').value;if(!email.includes('@')||password.length<8)return toast('Enter email and password (at least 8 characters)');authBusy=true;const buttons=[...$('sheet').querySelectorAll('button')].filter(b=>!b.classList.contains('close'));const original=buttons.map(b=>b.textContent);buttons.forEach(b=>b.disabled=true);const active=buttons.find(b=>b.textContent.trim()===(signup?'Create account':'Login'));if(active)active.textContent='Please wait…';let status=document.getElementById('qbLoginStatus');if(!status){status=document.createElement('p');status.id='qbLoginStatus';status.setAttribute('role','status');status.style.cssText='color:#b42318;font-size:14px;margin:12px 0;overflow-wrap:anywhere';$('lpassword').insertAdjacentElement('afterend',status);}status.textContent='';try{const data=await authRequest(signup?'/signup':'/token?grant_type=password',signup?{email,password,data:{full_name:email.split('@')[0]}}:{email,password});if(!data.access_token){status.textContent='Check your email for verification, then log in. If already registered, use your original password.';toast(status.textContent);return}await acceptSession(data);toast('Login successful');openAddress();useGPS()}catch(e){status.textContent=e.message||'Login failed. Please try again.';toast(status.textContent)}finally{authBusy=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=original[i]})}}
+async function logoutAccount(){try{if(qbToken)await authRequest('/logout',null,qbToken)}catch(e){}finally{qbToken=null;qbAccount=null;sessionStorage.removeItem('qb_refresh');localStorage.removeItem('qb_user');closeSheet();toast('Logged out')}}
+restoreAccount();
+async function openAddress(){await loadDeliveryRadius();let a=addresses(),sel=localStorage.getItem('qb_selected_address');$('sheet').innerHTML=`<div class="sheethead"><div><h2>📍 Delivery Address</h2><small style="color:var(--muted)">Choose your location • Delivery area: ${radiusLabel()}</small></div><button class="close" onclick="closeSheet()">✕</button></div>${a.map(x=>{
+ const ds=deliveryStatus(x);
+ const status=ds.unknown?'📍 Delivery distance: verify location':(ds.ok?'🟢 '+ds.km.toFixed(1)+' km • Delivery available':'🔴 '+ds.km.toFixed(1)+' km • Outside delivery area');
+ return `<div class="address ${x.id===sel?'sel':''}"><b>${escapeHtml(x.label||'Address')}</b><p>${escapeHtml(x.text)}</p><p style="font-weight:800;color:${ds.ok?'var(--green)':ds.unknown?'#7b6a00':'var(--red)'}">${status}</p>${x.id===sel?'<b style="color:var(--green)">✓ Selected</b>':`<button class="secondary" onclick="selectAddress('${x.id}')">Use this address</button>`}</div>`
+}).join('')}<button class="primary" onclick="addAddressForm()">＋ Add New Address</button><button class="secondary" onclick="useGPS()">◎ Use my current location</button>`;$('overlay').style.display='block'}
+function selectAddress(id){
+ const a=addresses().find(x=>x.id===id);
+ const ds=deliveryStatus(a);
+ if(ds.unknown){localStorage.setItem('qb_selected_address',id);updateHeader();openAddress();toast('Address selected • verify delivery at checkout');return}
+ if(!ds.ok){toast('This address is outside the delivery area');return}
+ localStorage.setItem('qb_selected_address',id);updateHeader();openAddress();toast('Address selected ✓')
+}
+function addAddressForm(){$('sheet').innerHTML=`<div class="sheethead"><h2>＋ Add Address</h2><button class="close" onclick="openAddress()">✕</button></div><div class="form"><input id="aname" placeholder="Full name"><input id="aphone" placeholder="Mobile number"><textarea id="aline" placeholder="House / street / area"></textarea><input id="acity" placeholder="City / town"><input id="apin" placeholder="PIN code" inputmode="numeric"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="addressUseGps" style="width:auto" checked> Use my current GPS location for this address</label><small>Uncheck if delivering to a different location.</small><button class="primary" id="saveAddressButton" onclick="saveAddress()">Save Address</button></div>`}
+
+async function saveAddress(){
+ const n=$('aname').value.trim();
+ const ph=$('aphone').value.trim();
+ const l=$('aline').value.trim();
+ const c=$('acity').value.trim();
+ const pin=$('apin').value.trim();
+
+ if(!n||ph.replace(/\D/g,'').length!==10||!l||!c||!/^\d{6}$/.test(pin)){
+  return toast('Fill all address details');
+ }
+
+ const saveButton=$('saveAddressButton');if(saveButton.disabled)return;saveButton.disabled=true;
+ toast('Checking address location...');
+
+ try{
+  await loadDeliveryRadius();
+  let lat,lng;
+  if($('addressUseGps').checked){
+   if(!navigator.geolocation)throw Error('GPS unavailable');
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+   lat=pos.coords.latitude;lng=pos.coords.longitude;
+  }else{
+   const query=encodeURIComponent(l+', '+c+', Assam '+pin+', India');
+   const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+query);
+   if(!res.ok)throw Error('Location lookup failed');
+   const results=await res.json();
+   if(!Array.isArray(results)||!results.length)return toast('Address not found. Use GPS if you are at the delivery address.');
+   lat=Number(results[0].lat);lng=Number(results[0].lon);
+  }
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+   return toast('Could not verify address. Please retry.');
+  }
+
+  const id=String(Date.now());
+  const a=addresses();
+
+  a.push({
+   id,
+   label:'Home',
+   text:`${n}, ${ph}\n${l}, ${c}, Assam - ${pin}`,
+   short:`${c}, Assam`,
+   lat,
+   lng
+  });
+
+  setAddresses(a);
+  localStorage.setItem('qb_selected_address',id);
+  updateHeader();
+  openAddress();
+
+  const ds=deliveryStatus(a[a.length-1]);
+
+  if(ds.ok){
+   toast('Address saved ✓ Delivery available');
+  }else{
+   toast('Address saved. Estimated location is outside delivery area; verify location.');
+  }
+ }catch(e){
+  toast('Could not verify location. Allow GPS permission and retry.');
+ }finally{saveButton.disabled=false}
+}
+
+
+function useGPS(){
+ if(!navigator.geolocation)return toast('Location is not supported');
+ toast('Getting your current location…');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  let lat=pos.coords.latitude,lng=pos.coords.longitude,text='Current location',short='Current location';
+  try{
+   let r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+   if(r.ok){let d=await r.json(),a=d.address||{};let area=a.suburb||a.neighbourhood||a.village||a.town||a.city||a.county||'Current location';let state=a.state||'Assam';text=area+', '+state;short=area+', '+state}
+  }catch(e){}
+  let id='gps',a=addresses().filter(x=>x.id!==id);a.unshift({id,label:'Current location',text,short,lat,lng});setAddresses(a);localStorage.setItem('qb_selected_address',id);updateHeader();openAddress();toast('Current location added ✓')
+ },()=>toast('Location permission denied. Please allow location access.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})
+}
+
+async function checkout(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
+ if(!user()){
+   closeSheet();
+   openProfile();
+   return;
+ }
+
+ const addr = selected();
+
+ if(!addr){
+   openAddress();
+   toast('Select delivery address first');
+   return;
+ }
+
+ const ds = deliveryStatus(addr);
+ if (!ds.ok) { toast(ds.unknown ? 'Verify your delivery location first' : 'Outside the delivery area'); return; }
+ if (!Object.values(cart).some(x=>P.some(p=>p.id==x.id)&&x.q>0)) return toast('Your cart is empty');
+ if(Object.values(cart).some(x=>!Number.isInteger(x.q)||x.q<1||!P.some(p=>p.id==x.id&&x.q<=p.stock)))return toast('Cart exceeds available stock. Adjust quantities.');
+ let total = Object.values(cart).reduce((s,x)=>{
+   let p = P.find(y => y.id == x.id);
+   return s + (p ? p.price * x.q : 0);
+ },0);
+
+ $('sheet').innerHTML = `
+   <div class="sheethead">
+     <h2>Checkout</h2>
+     <button class="close" onclick="closeSheet()">✕</button>
+   </div>
+
+   <div class="address">
+     <b>📍 Deliver to</b>
+     <p>${escapeHtml(selected().text)}</p>
+   </div>
+
+   <div class="form">
+     <b>Payment Method</b>
+     <label class="pay">
+       <input type="radio" name="pay" checked value="COD">
+       💵 Cash on Delivery
+     </label>
+   </div>
+
+   <div class="total">
+     ${billLines(total)}
+   </div>
+
+   <button class="primary" onclick="placeOrder()">
+     Place Order
+   </button>
+ `;
+}
+let liveCatalogReady=false,placingOrder=false;
+let qbRefreshInFlight=null;
+async function refreshCustomerSession(){if(!qbRefreshInFlight){qbRefreshInFlight=(async()=>{const t=sessionStorage.getItem('qb_refresh');if(!t)throw Error('Please log in again');await acceptSession(await authRequest('/token?grant_type=refresh_token',{refresh_token:t}));})().finally(()=>{qbRefreshInFlight=null});}return qbRefreshInFlight;}
+async function qbRest(path,body,method='POST'){
+ if(!qbToken)throw Error('Please log in again');
+ const send=()=>fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/'+path,{method,headers:{apikey:authKey,Authorization:'Bearer '+qbToken,'Content-Type':'application/json',Prefer:'return=representation'},...(body?{body:JSON.stringify(body)}:{})});
+ let res=await send();if(res.status===401){await refreshCustomerSession();res=await send();}
+ const data=await res.json().catch(()=>null);if(!res.ok)throw Error(data?.message||'Database request failed');return data;
+}
+async function placeOrder(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
+ if(placingOrder)return;
+ const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok)return toast('Verify your account and delivery location');
+ if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
+ if(a.id==='gps')return toast('Add a complete delivery address with name and phone first');
+ const items=Object.values(cart).map(x=>({id:Number(x.id),q:Number(x.q)}));
+ if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id&&x.q<=p.stock)))return toast('Invalid or empty cart');
+ placingOrder=true;const btn=document.querySelector('button[onclick="placeOrder()"]');if(btn){btn.disabled=true;btn.textContent='Placing order…'}
+ try{
+ const fingerprint=JSON.stringify([u.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
+ const key='qb_pending_checkout';let pending=JSON.parse(sessionStorage.getItem(key)||'null');
+ if(!pending||pending.fingerprint!==fingerprint){pending={fingerprint,request:crypto.randomUUID()};sessionStorage.setItem(key,JSON.stringify(pending))}
+ if(!pending.address){const rows=await qbRest('addresses',{user_id:u.id,label:'Home',address_line:a.text,latitude:a.lat,longitude:a.lng});pending.address=rows[0].id;sessionStorage.setItem(key,JSON.stringify(pending))}
+ const id=await qbRest('rpc/qb_place_cod',{p_address:pending.address,p_items:items,p_request:pending.request});
+ sessionStorage.removeItem(key);cart={};save();render(current);closeSheet();toast('Order #'+id+' placed successfully');loadLiveProducts();
+ }catch(e){toast(e.message||'Order failed. Retry safely.')}finally{placingOrder=false;if(btn){btn.disabled=false;btn.textContent='Place Order'}}
+}
+async function loadLiveProducts(){
+ const url='https://iyymngisowylexljykpo.supabase.co';
+ const key='sb_publishable_M2Yvf-qj8aPmTrMQ1KXsdg_2KI8RYNy';
+
+ try{
+  const res=await fetch(
+   url+'/rest/v1/products?select=*&is_active=eq.true',
+   {
+    headers:{
+     apikey:key,
+     ...(qbToken?{Authorization:'Bearer '+qbToken}:{})
+    }
+   }
+  );
+
+  if(!res.ok){
+   throw new Error('Supabase error: '+res.status);
+  }
+
+  const rows=await res.json();
+
+  if(!Array.isArray(rows))throw Error('Invalid product response');
+  liveCatalogReady=true;
+
+  const live=rows.map((p,i)=>({
+   id:p.id??('live-'+i),
+   name:p.name||'Product',
+   stock:Number.isSafeInteger(p.stock)&&p.stock>=0?p.stock:0,
+   price:Number(p.price||0),
+   old:Number(p.old_price||p.mrp||p.price||0),
+   cat:String(p.category||'grocery').trim().toLowerCase(),
+   best:p.is_best_seller===true,
+   sub:String(p.subcategory||'').trim(),
+   emoji:'🛒',
+   img:p.image_url||''
+  }));
+
+  P.splice(0,P.length,...live);
+  for(const id of Object.keys(cart)){if(!P.some(p=>String(p.id)===id))delete cart[id]}
+  wish=wish.filter(id=>P.some(p=>p.id===id));save();
+  current=catalogList();
+  render(current);
+
+ }catch(e){
+  liveCatalogReady=false;console.error('Supabase product sync failed:',e);
+ }
+}
+updateHeader();render();
+function routeCategory(){if(location.hash.startsWith('#category=')){const c=decodeURIComponent(location.hash.slice(10));category(c)}else home()}window.addEventListener('popstate',routeCategory);if(location.pathname.endsWith('/category.html'))category(new URLSearchParams(location.search).get('cat')||'all');else if(location.hash.startsWith('#category='))routeCategory();
+loadLiveProducts();</script>
+
+</body>
+</html>
