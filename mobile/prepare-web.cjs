@@ -38,3 +38,6 @@ replaceExact("async function restoreAccount(){const t=(await qbSecureSession().l
 replaceExact("catch(e){await qbSecureSession().clear();qbAccount=null;qbToken=null;}","catch(e){qbAccount=null;qbToken=null;try{await qbSecureSession().clear();}catch(_){} }");
 replaceExact("qbToken=data.access_token;qbAccount={id:u.id,name:u.user_metadata?.full_name||u.email,email:u.email};\n await qbSecureSession().save({token:data.refresh_token});","await qbSecureSession().save({token:data.refresh_token});\n qbToken=data.access_token;qbAccount={id:u.id,name:u.user_metadata?.full_name||u.email,email:u.email};");
 fs.writeFileSync(index,mobileHtml);
+// Both customer entry points use the same secured mobile storefront.
+fs.copyFileSync(index, path.join(out, 'category.html'));
+
