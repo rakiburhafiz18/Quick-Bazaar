@@ -43,8 +43,6 @@ header{border-radius:0 0 18px 18px;padding:14px 14px 13px}.brand{font-size:clamp
  <button class="cat" onclick="category('electronics')"><div class="caticon">📱</div>Electronics</button>
  <button class="cat" onclick="category('clothes')"><div class="caticon">👕</div>Fashion</button>
 </div>
-<div id="qbDeliveryBanner" style="margin:7px 10px 0;background:#eaf8ed;color:#08743a;border-radius:12px;padding:8px 11px;font-size:10px;font-weight:800;text-align:center">🚚 Delivering within 5 km of our dark store • Juria/​Theo Tangani</div>
-
 <section class="hero">
  <img src="hero-banner.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
  <div class="fallback" style="display:none">
@@ -80,7 +78,7 @@ header{border-radius:0 0 18px 18px;padding:14px 14px 13px}.brand{font-size:clamp
 const QB_CONFIG={brand:'Quick Bazaar',deliveryRadiusKm:5,mode:'production-ready'};
 const STORE={lat:26.451263,lng:92.650280,name:'Theo Tangani, Assam'};
 let DELIVERY_RADIUS_KM=5;
-async function loadDeliveryRadius(){try{const r=await fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/delivery_settings?id=eq.1&select=extended,radius_km',{headers:{apikey:authKey},cache:'no-store'});if(!r.ok)throw Error('Settings unavailable');const [d]=await r.json();if(!d)throw Error('Settings missing');DELIVERY_RADIUS_KM=d.extended?(d.radius_km??Infinity):5;const banner=document.getElementById('qbDeliveryBanner');if(banner)banner.textContent='🚚 '+(Number.isFinite(DELIVERY_RADIUS_KM)?'Delivering within '+DELIVERY_RADIUS_KM+' km':'Extended delivery available')+' • Juria / Theo Tangani';return true}catch(e){return false}}
+async function loadDeliveryRadius(){try{const r=await fetch('https://iyymngisowylexljykpo.supabase.co/rest/v1/delivery_settings?id=eq.1&select=extended,radius_km',{headers:{apikey:authKey},cache:'no-store'});if(!r.ok)throw Error('Settings unavailable');const [d]=await r.json();if(!d)throw Error('Settings missing');DELIVERY_RADIUS_KM=d.extended?(d.radius_km??Infinity):5;return true}catch(e){return false}}
 function radiusLabel(){return Number.isFinite(DELIVERY_RADIUS_KM)?DELIVERY_RADIUS_KM+' km':'extended delivery area'}
 
 function distanceKm(lat1,lon1,lat2,lon2){
