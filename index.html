@@ -62,7 +62,7 @@ header{border-radius:0 0 18px 18px;padding:14px 14px 13px}.brand{font-size:clamp
  <div style="background:#fff;border:1px solid #e7eee8;border-radius:12px;padding:9px 6px;text-align:center;font-size:9px;font-weight:800">↩️<br><span style="color:#5f6c64">Easy Support</span></div>
 </div>
 
-<section class="section"><div class="head"><h2>Best Sellers</h2><button class="see" onclick="category('all')">See all</button></div><div id="products" class="row"></div></section>
+<section class="section" id="bestSection" hidden><div class="head"><h2>Best Sellers</h2><button class="see" onclick="category('best')">See all</button></div><div id="bestProducts" class="row"></div></section><section class="section" id="catalogSection"><div class="head"><h2 id="catalogTitle">All Products</h2></div><div id="products" class="row catalog-grid"></div></section><style>.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.catalog-grid .card{width:100%;min-width:0;box-sizing:border-box}.catalog-grid .photo img{min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}#bestSection[hidden]{display:none}</style>
 
 
 </div>
@@ -108,14 +108,15 @@ function badges(){let c=Object.values(cart).reduce((a,b)=>a+b.q,0);$('cartBadge'
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').style.display='none',2200)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(p){let q=cart[p.id]?.q||0,f=wish.includes(p.id),off=p.old>p.price&&p.old>0?Math.round((1-p.price/p.old)*100):0;let id=escapeHtml(JSON.stringify(p.id));return `<article class="card"><div class="photo">${p.img?`<img src="${escapeHtml(p.img)}" loading="lazy" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:escapeHtml(p.emoji)}</div>${off>0?`<span class="off">${off}% OFF</span>`:''}<div class="name">${escapeHtml(p.name)}</div><div><b class="price">${money(p.price)}</b>${off>0?`<span class="old">${money(p.old)}</span>`:''}</div><div class="actions"><button class="add ${q?'on':''}" onclick="add(${id})">${p.stock===0?'Out of stock':q?'✓ Added':'＋ Add'}</button><button class="heart ${f?'on':''}" onclick="toggleWish(${id})">${f?'♥':'♡'}</button></div></article>`}
-function render(list=P){$('products').innerHTML=list.map(card).join('');badges()}
+function render(list=P){const best=P.filter(p=>p.best&&p.stock>0);$('bestSection').hidden=mode!=='home'||!best.length;$('bestProducts').innerHTML=best.map(card).join('');$('products').innerHTML=list.length?list.map(card).join(''):'<p>No products available in this category.</p>';badges()}
 function add(id){const p=P.find(p=>p.id===id);if(!p)return toast('Product unavailable');if((cart[id]?.q||0)>=p.stock)return toast('Stock limit reached');cart[id]=cart[id]||{id,q:0};cart[id].q++;save();render(current);toast('Added to cart ✓')}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render(current);toast(wish.includes(id)?'Added to wishlist ♥':'Removed from wishlist')}
 const P=[];
-let current=P;
-function category(cat){current=cat==='all'?P:P.filter(x=>x.cat===cat);$('search').value='';render(current);window.scrollTo({top:260,behavior:'smooth'})}
-function searchProducts(){let q=$('search').value.toLowerCase();current=P.filter(x=>x.name.toLowerCase().includes(q));render(current)}
-function home(){window.scrollTo({top:0,behavior:'smooth'})}
+let current=P,mode='home';
+function catalogList(){if(mode==='home'||mode==='all')return P;if(mode==='best')return P.filter(p=>p.best&&p.stock>0);if(mode==='search'){const q=$('search').value.toLowerCase();return P.filter(p=>p.name.toLowerCase().includes(q))}return P.filter(p=>p.cat===mode)}
+function category(cat){mode=cat;$('search').value='';$('catalogTitle').textContent=({all:'All Products',best:'Best Sellers',grocery:'Grocery',fresh:'Fresh',beauty:'Beauty',home:'Home Essentials',electronics:'Electronics',clothes:'Fashion',gifting:'Gifting',other:'Other'})[cat]||'Products';current=catalogList();render(current);$('catalogSection').scrollIntoView({behavior:'smooth',block:'start'})}
+function searchProducts(){mode=$('search').value.trim()?'search':'home';$('catalogTitle').textContent=mode==='search'?'Search Results':'All Products';current=catalogList();render(current)}
+function home(){mode='home';$('search').value='';$('catalogTitle').textContent='All Products';current=P;render(current);window.scrollTo({top:0,behavior:'smooth'})}
 function closeSheet(){$('overlay').style.display='none'}
 
 function deliveryFee(total){const cents=Math.round(total*100);return cents>0&&cents<4900?20:0}
@@ -123,7 +124,7 @@ function billLines(total){total=Math.round(total*100)/100;const fee=deliveryFee(
 function openCart(){let items=Object.values(cart).map(x=>({p:P.find(p=>p.id==x.id),q:x.q})).filter(x=>x.p);let total=items.reduce((s,x)=>s+x.p.price*x.q,0);$('sheet').innerHTML=`<div class="sheethead"><h2>🛒 My Cart</h2><button class="close" onclick="closeSheet()">✕</button></div>${items.length?items.map(x=>`<div class="cartline"><div class="mini">${x.p.img?`<img src="${escapeHtml(x.p.img)}" alt="">`:x.p.emoji}</div><div class="ci"><b>${escapeHtml(x.p.name)}</b><span>${money(x.p.price*x.q)}</span></div><div class="qty"><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},-1)">−</button><b>${x.q}</b><button onclick="qty(${escapeHtml(JSON.stringify(x.p.id))},1)">+</button></div></div>`).join(''):`<div class="empty"><div>🛒</div><b>Your cart is empty</b><p>Add products to your cart and they will appear here.</p><button class="primary" onclick="closeSheet();category('all')">Continue Shopping</button></div>`}${items.length?`<div class="total">${billLines(total)}</div><button class="primary" onclick="checkout()">Proceed to Checkout</button>`:''}`;$('overlay').style.display='block'}
 function qty(id,n){if(!cart[id])return;const p=P.find(p=>String(p.id)===String(id));if(n>0&&(!p||cart[id].q+n>p.stock))return toast('Stock limit reached');cart[id].q+=n;if(cart[id].q<=0)delete cart[id];save();render(current);openCart()}
 function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
-function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
+function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion'],['gifting','🎁 Gifting'],['other','📦 Other'],['all','All Products']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
 function orderProgress(status){const steps=['pending','confirmed','preparing','out_for_delivery','delivered'],labels=['Order placed','Confirmed','Preparing','Out for delivery','Delivered'];if(status==='cancelled')return '<p style="color:var(--red)">Order cancelled</p>';const n=steps.indexOf(status);return '<div style="padding:8px 0">'+labels.map((label,i)=>'<p style="color:'+(i<=n?'var(--green)':'var(--muted)')+'">'+(i<=n?'✓':'○')+' '+label+'</p>').join('')+'</div>'}
 async function openOrders(){if(!user())return openProfile();const owner=user().id;if(user()?.id!==owner||!marker.isConnected||$('overlay').style.display==='none')return;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div><p>Loading orders…</p>';$('overlay').style.display='block';const marker=document.createElement('span');marker.hidden=true;$('sheet').append(marker);try{const rows=await qbRest('orders?select=id,status,total,delivery_fee,created_at,order_items(product_name,quantity)&user_id=eq.'+encodeURIComponent(owner)+'&order=created_at.desc',null,'GET');$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div>'+ (rows.length?rows.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity).join(' • ')}</p><b>${money(Number(o.total))}</b>${orderProgress(o.status)}</div>`).join(''):'<p>No orders yet</p>')}catch(e){if(user()?.id===owner&&marker.isConnected){marker.hidden=false;marker.textContent=e.message||'Unable to load orders. Tap Refresh to retry.';}}}
 let qbAccount=null; function user(){return qbAccount}
@@ -350,7 +351,8 @@ async function loadLiveProducts(){
    stock:Number.isSafeInteger(p.stock)&&p.stock>=0?p.stock:0,
    price:Number(p.price||0),
    old:Number(p.old_price||p.mrp||p.price||0),
-   cat:String(p.category||'grocery').toLowerCase(),
+   cat:String(p.category||'grocery').trim().toLowerCase(),
+   best:p.is_best_seller===true,
    emoji:'🛒',
    img:p.image_url||''
   }));
@@ -358,8 +360,8 @@ async function loadLiveProducts(){
   P.splice(0,P.length,...live);
   for(const id of Object.keys(cart)){if(!P.some(p=>String(p.id)===id))delete cart[id]}
   wish=wish.filter(id=>P.some(p=>p.id===id));save();
-  current=P;
-  render(P);
+  current=catalogList();
+  render(current);
 
  }catch(e){
   liveCatalogReady=false;console.error('Supabase product sync failed:',e);
