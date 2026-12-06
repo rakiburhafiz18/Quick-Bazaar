@@ -355,7 +355,7 @@ async function loadLiveProducts(){
    best:p.is_best_seller===true,is_trending:p.is_trending===true,is_top_deal:p.is_top_deal===true,is_new_arrival:p.is_new_arrival===true,
    sub:String(p.subcategory||'').trim(),
    emoji:'🛒',
-   img:p.image_url||'', images:Array.isArray(p.image_urls)?p.image_urls:[], description:p.description, brand:p.brand, pack:p.pack_size, mrp:Number(p.mrp||0), ingredients:p.ingredients, nutrition:p.nutrition, allergens:p.allergens, manufacturer:p.manufacturer, origin:p.country_of_origin, storage:p.storage_instructions, bestBefore:p.best_before_label
+   img:p.image_url||'', images:Array.isArray(p.image_urls)?p.image_urls:[], description:p.description, brand:p.brand, pack:p.pack_size, mrp:Number(p.mrp??p.old_price??0), ingredients:p.ingredients, nutrition:p.nutrition, allergens:p.allergens, manufacturer:p.manufacturer, origin:p.country_of_origin, storage:p.storage_instructions, bestBefore:p.best_before_label
   }));
 
   P.splice(0,P.length,...live);
