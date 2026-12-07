@@ -4,6 +4,7 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(__dirname, 'www');
 fs.mkdirSync(out, { recursive: true });
 fs.copyFileSync(path.join(root, 'index.html'), path.join(out, 'index.html'));
+fs.copyFileSync(path.join(root, 'about.html'), path.join(out, 'about.html'));
 // Copy public customer assets only; never package admin pages or credentials.
 for (const name of ['assets', 'images']) {
   const src = path.join(root, name);
