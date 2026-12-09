@@ -1,0 +1,12 @@
+create table public.qb_master_founders(user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.qb_master_founders enable row level security;
+revoke all on public.qb_master_founders from public,anon,authenticated;
+grant select on public.qb_master_founders to authenticated;
+create policy founder_self on public.qb_master_founders for select to authenticated using (user_id=(select auth.uid()));
+create table public.qb_stores(id uuid primary key default gen_random_uuid(),name text not null check(length(trim(name)) between 1 and 100),location text not null check(length(trim(location)) between 1 and 200),radius_km numeric not null default 5 check(radius_km>0 and radius_km<=500),created_at timestamptz not null default now());
+alter table public.qb_stores enable row level security;
+revoke all on public.qb_stores from public,anon,authenticated;
+grant select,insert,update on public.qb_stores to authenticated;
+create policy founder_read on public.qb_stores for select to authenticated using (exists(select 1 from public.qb_master_founders where user_id=(select auth.uid())));
+create policy founder_insert on public.qb_stores for insert to authenticated with check (exists(select 1 from public.qb_master_founders where user_id=(select auth.uid())));
+create policy founder_update on public.qb_stores for update to authenticated using (exists(select 1 from public.qb_master_founders where user_id=(select auth.uid()))) with check (exists(select 1 from public.qb_master_founders where user_id=(select auth.uid())));
