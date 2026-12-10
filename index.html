@@ -93,8 +93,9 @@ function deliveryStatus(a){
 }
 
 
-let cart=JSON.parse(localStorage.getItem('qb_cart')||'{}');
-let wish=JSON.parse(localStorage.getItem('qb_wishlist')||'[]');
+function qbReadLocal(key,fallback,valid){try{const raw=localStorage.getItem(key);if(raw===null)return fallback;const value=JSON.parse(raw);return valid(value)?value:fallback}catch{return fallback}}
+let cart=qbReadLocal('qb_cart',{},v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.values(v).every(x=>x&&typeof x==='object'&&Number.isSafeInteger(x.q)&&x.q>0&&x.id!=null));
+let wish=qbReadLocal('qb_wishlist',[],v=>Array.isArray(v)&&v.every(x=>typeof x==='string'||typeof x==='number'));
 
 const $=id=>document.getElementById(id);
 const money=n=>'₹'+n.toLocaleString('en-IN');
@@ -154,7 +155,7 @@ function buyAgain(id){if(placingOrder)return toast('Order is being submitted. Pl
 }
 async function openOrders(){qbOrderHistory.clear();if(!user())return openProfile();const owner=user().id;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div><p>Loading orders…</p>';$('overlay').style.display='block';const marker=document.createElement('span');marker.hidden=true;$('sheet').append(marker);try{const rows=await qbRest('orders?select=id,status,total,delivery_fee,created_at,order_items(product_id,product_name,quantity)&user_id=eq.'+encodeURIComponent(owner)+'&order=created_at.desc',null,'GET');if(user()?.id!==owner||!marker.isConnected||$('overlay').style.display==='none')return;for(const o of rows)qbOrderHistory.set(String(o.id),{owner,items:o.order_items||[]});$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div>'+ (rows.length?rows.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity).join(' • ')}</p><b>${money(Number(o.total))}</b>${orderProgress(o.status)}${o.status==='delivered'?`<button class="secondary" onclick="buyAgain(${escapeHtml(JSON.stringify(String(o.id)))})">Buy Again</button>`:''}</div>`).join(''):'<p>No orders yet</p>')}catch(e){if(user()?.id===owner&&marker.isConnected){marker.hidden=false;marker.textContent=e.message||'Unable to load orders. Tap Refresh to retry.';}}}
 let qbAccount=null; function user(){return qbAccount}
-function addresses(){return JSON.parse(localStorage.getItem('qb_addresses')||'[]')}
+function addresses(){return qbReadLocal('qb_addresses',[],v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))}
 function setAddresses(a){localStorage.setItem('qb_addresses',JSON.stringify(a))}
 function selected(){let id=localStorage.getItem('qb_selected_address');return addresses().find(x=>x.id===id)}
 function updateHeader(){let a=selected();$('headerAddress').textContent=a?(a.short||a.text.split('\n')[0].slice(0,28)):'Juria Bazar, Assam'}
