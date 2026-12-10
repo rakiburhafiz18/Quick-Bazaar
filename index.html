@@ -343,7 +343,7 @@ async function placeOrder(){if(!await loadDeliveryRadius())return toast("Deliver
  try{
  const fingerprint=JSON.stringify([u.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
  const key='qb_pending_checkout';let pending=null;try{pending=JSON.parse(sessionStorage.getItem(key)||'null')}catch{sessionStorage.removeItem(key)}
- if(!pending||pending.fingerprint!==fingerprint){pending={fingerprint,request:crypto.randomUUID()};sessionStorage.setItem(key,JSON.stringify(pending))}
+ if(!pending||pending.fingerprint!==fingerprint||typeof pending.request!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pending.request)){pending={fingerprint,request:crypto.randomUUID()};sessionStorage.setItem(key,JSON.stringify(pending))}
  if(!pending.address){const rows=await qbRest('addresses',{user_id:u.id,label:'Home',address_line:a.text,latitude:a.lat,longitude:a.lng});pending.address=rows[0].id;sessionStorage.setItem(key,JSON.stringify(pending))}
  const id=await qbRest('rpc/qb_place_cod',{p_address:pending.address,p_items:items,p_request:pending.request});
  sessionStorage.removeItem(key);cart={};save();render(current);closeSheet();toast('Order #'+id+' placed successfully');loadLiveProducts();
