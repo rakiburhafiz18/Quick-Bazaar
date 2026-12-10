@@ -129,7 +129,30 @@ function qty(id,n){if(!cart[id])return;const p=P.find(p=>String(p.id)===String(i
 function openWishlist(){let a=P.filter(x=>wish.includes(x.id));$('sheet').innerHTML=`<div class="sheethead"><h2>♡ Wishlist</h2><button class="close" onclick="closeSheet()">✕</button></div>${a.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${a.map(card).join('')}</div>`:`<div class="empty"><div>♡</div><b>No wishlist items</b></div>`}`;$('overlay').style.display='block'}
 function openCategories(){$('sheet').innerHTML=`<div class="sheethead"><h2>▦ Categories</h2><button class="close" onclick="closeSheet()">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${[['grocery','🌾 Grocery'],['fresh','🍎 Fresh'],['beauty','🧴 Beauty'],['home','🏠 Home'],['electronics','📱 Electronics'],['clothes','👕 Fashion'],['gifting','🎁 Gifting'],['other','📦 Other'],['all','All Products']].map(x=>`<button class="secondary" onclick="category('${x[0]}');closeSheet()">${x[1]}</button>`).join('')}</div>`;$('overlay').style.display='block'}
 function orderProgress(status){const steps=['pending','confirmed','preparing','out_for_delivery','delivered'],labels=['Order placed','Confirmed','Preparing','Out for delivery','Delivered'];if(status==='cancelled')return '<p style="color:var(--red)">Order cancelled</p>';const n=steps.indexOf(status);return '<div style="padding:8px 0">'+labels.map((label,i)=>'<p style="color:'+(i<=n?'var(--green)':'var(--muted)')+'">'+(i<=n?'✓':'○')+' '+label+'</p>').join('')+'</div>'}
-async function openOrders(){if(!user())return openProfile();const owner=user().id;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div><p>Loading orders…</p>';$('overlay').style.display='block';const marker=document.createElement('span');marker.hidden=true;$('sheet').append(marker);try{const rows=await qbRest('orders?select=id,status,total,delivery_fee,created_at,order_items(product_name,quantity)&user_id=eq.'+encodeURIComponent(owner)+'&order=created_at.desc',null,'GET');if(user()?.id!==owner||!marker.isConnected||$('overlay').style.display==='none')return;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div>'+ (rows.length?rows.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity).join(' • ')}</p><b>${money(Number(o.total))}</b>${orderProgress(o.status)}</div>`).join(''):'<p>No orders yet</p>')}catch(e){if(user()?.id===owner&&marker.isConnected){marker.hidden=false;marker.textContent=e.message||'Unable to load orders. Tap Refresh to retry.';}}}
+function qbReorderPlan(items,products,basket){
+ const changes=[];let added=0,skipped=0;
+ for(const item of items){
+  const q=Number(item.quantity);if(!Number.isSafeInteger(q)||q<1)continue;
+  const p=products.find(p=>String(p.id)===String(item.product_id));
+  if(!p||!Number.isSafeInteger(p.stock)||p.stock<1){skipped+=q;continue}
+  const existing=changes.find(x=>String(x.id)===String(p.id));
+  const before=existing?existing.q:(basket[p.id]?.q||0);
+  const n=Math.min(q,Math.max(0,p.stock-before));added+=n;skipped+=q-n;
+  if(n){if(existing)existing.q+=n;else changes.push({id:p.id,q:before+n})}
+ }
+ return {changes,added,skipped};
+}
+let qbOrderHistory=new Map();
+function buyAgain(id){
+ const u=user(),entry=qbOrderHistory.get(String(id));
+ if(!u||!entry||entry.owner!==u.id)return toast('Refresh your orders first');
+ if(!liveCatalogReady)return toast('Live products unavailable. Please retry.');
+ const plan=qbReorderPlan(entry.items,P,cart);
+ if(!plan.added)return toast('These items are currently unavailable or already at stock limit');
+ for(const x of plan.changes)cart[x.id]=x;
+ save();render(current);openCart();toast(plan.added+' added to cart'+(plan.skipped?' • '+plan.skipped+' unavailable or stock limited':'')+' • Review current prices');
+}
+async function openOrders(){qbOrderHistory.clear();if(!user())return openProfile();const owner=user().id;$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div><p>Loading orders…</p>';$('overlay').style.display='block';const marker=document.createElement('span');marker.hidden=true;$('sheet').append(marker);try{const rows=await qbRest('orders?select=id,status,total,delivery_fee,created_at,order_items(product_id,product_name,quantity)&user_id=eq.'+encodeURIComponent(owner)+'&order=created_at.desc',null,'GET');if(user()?.id!==owner||!marker.isConnected||$('overlay').style.display==='none')return;for(const o of rows)qbOrderHistory.set(String(o.id),{owner,items:o.order_items||[]});$('sheet').innerHTML='<div class="sheethead"><h2>My Orders</h2><button class="secondary" onclick="openOrders()">Refresh</button><button class="close" onclick="closeSheet()">✕</button></div>'+ (rows.length?rows.map(o=>`<div class="address"><b>Order #${o.id}</b><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity).join(' • ')}</p><b>${money(Number(o.total))}</b>${orderProgress(o.status)}${o.status==='delivered'?`<button class="secondary" onclick="buyAgain(${escapeHtml(JSON.stringify(String(o.id)))})">Buy Again</button>`:''}</div>`).join(''):'<p>No orders yet</p>')}catch(e){if(user()?.id===owner&&marker.isConnected){marker.hidden=false;marker.textContent=e.message||'Unable to load orders. Tap Refresh to retry.';}}}
 let qbAccount=null; function user(){return qbAccount}
 function addresses(){return JSON.parse(localStorage.getItem('qb_addresses')||'[]')}
 function setAddresses(a){localStorage.setItem('qb_addresses',JSON.stringify(a))}
