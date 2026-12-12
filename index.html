@@ -333,7 +333,10 @@ async function qbRest(path,body,method='POST'){
  let res=await send();if(res.status===401){await refreshCustomerSession();res=await send();}
  const data=await res.json().catch(()=>null);if(!res.ok)throw Error(data?.message||'Database request failed');return data;
 }
-async function placeOrder(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
+async function placeOrder(){
+ if(placingOrder)return;
+ placingOrder=true;
+ try{if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");}finally{placingOrder=false;}
  if(placingOrder)return;
  const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok)return toast('Verify your account and delivery location');
  if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
