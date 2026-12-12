@@ -336,13 +336,12 @@ async function qbRest(path,body,method='POST'){
 async function placeOrder(){
  if(placingOrder)return;
  placingOrder=true;
- try{if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");}catch{ return toast('Delivery settings unavailable. Please retry.'); }finally{placingOrder=false;}
- if(placingOrder)return;
- const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok)return toast('Verify your account and delivery location');
- if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
- if(a.id==='gps')return toast('Add a complete delivery address with name and phone first');
+ try{if(!await loadDeliveryRadius()){placingOrder=false;return toast("Delivery settings unavailable. Please retry.");}}catch{placingOrder=false;return toast('Delivery settings unavailable. Please retry.');}
+ const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok){placingOrder=false;return toast('Verify your account and delivery location');}
+ if(!liveCatalogReady){placingOrder=false;return toast('Live products unavailable. Please retry later');}
+ if(a.id==='gps'){placingOrder=false;return toast('Add a complete delivery address with name and phone first');}
  const items=Object.values(cart).map(x=>({id:Number(x.id),q:Number(x.q)}));
- if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id&&x.q<=p.stock)))return toast('Invalid or empty cart');
+ if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id&&x.q<=p.stock))){placingOrder=false;return toast('Invalid or empty cart');}
  placingOrder=true;const btn=document.querySelector('button[onclick="placeOrder()"]');if(btn){btn.disabled=true;btn.textContent='Placing order…'}
  try{
  const fingerprint=JSON.stringify([u.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
