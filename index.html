@@ -333,7 +333,8 @@ async function qbRest(path,body,method='POST'){
  let res=await send();if(res.status===401){await refreshCustomerSession();res=await send();}
  const data=await res.json().catch(()=>null);if(!res.ok)throw Error(data?.message||'Database request failed');return data;
 }
-async function placeOrder(){if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
+async function placeOrder(){if(placingOrder)return;
+ if(!await loadDeliveryRadius())return toast("Delivery settings unavailable. Please retry.");
  if(placingOrder)return;
  const u=user(),a=selected();if(!u||!a||!deliveryStatus(a).ok)return toast('Verify your account and delivery location');
  if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
@@ -342,7 +343,7 @@ async function placeOrder(){if(!await loadDeliveryRadius())return toast("Deliver
  if(!items.length||items.some(x=>!Number.isSafeInteger(x.id)||!Number.isInteger(x.q)||x.q<1||!P.some(p=>Number(p.id)===x.id&&x.q<=p.stock)))return toast('Invalid or empty cart');
  placingOrder=true;const btn=document.querySelector('button[onclick="placeOrder()"]');if(btn){btn.disabled=true;btn.textContent='Placing order…'}
  try{
- const fingerprint=JSON.stringify([u.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
+ const fingerprint=JSON.stringify([u.id,a.id,a.text,a.lat,a.lng,items.sort((x,y)=>x.id-y.id)]);
  const key='qb_pending_checkout';let pending=null;try{pending=JSON.parse(sessionStorage.getItem(key)||'null')}catch{sessionStorage.removeItem(key)}
  if(!pending||pending.fingerprint!==fingerprint||typeof pending.request!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pending.request)){pending={fingerprint,request:crypto.randomUUID()};sessionStorage.setItem(key,JSON.stringify(pending))}
  if(!pending.address){const rows=await qbRest('addresses',{user_id:u.id,label:'Home',address_line:a.text,latitude:a.lat,longitude:a.lng});pending.address=rows[0].id;sessionStorage.setItem(key,JSON.stringify(pending))}
