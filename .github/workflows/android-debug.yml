@@ -29,7 +29,10 @@ jobs:
       - run: npx cap add android
       - name: Set Android 16 SDK for Play eligibility
         run: |
-          sdkmanager "platforms;android-36"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK root missing}}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -path "*/bin/sdkmanager" | sort -V | tail -1)
+          test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36"
           sed -i -E 's/(compileSdkVersion|targetSdkVersion) = [0-9]+/\1 = 36/g' android/variables.gradle
           grep -Eq 'compileSdkVersion = 36' android/variables.gradle
           grep -Eq 'targetSdkVersion = 36' android/variables.gradle
