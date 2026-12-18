@@ -287,6 +287,8 @@ async function checkout(){if(!await loadDeliveryRadius())return toast("Delivery 
    return;
  }
 
+ if(!liveCatalogReady)return toast('Live products unavailable. Please retry later');
+ if(addr.id==='gps'){openAddress();return toast('Add a complete delivery address with name and phone first');}
  const ds = deliveryStatus(addr);
  if (!ds.ok) { toast(ds.unknown ? 'Verify your delivery location first' : 'Outside the delivery area'); return; }
  if (!Object.values(cart).some(x=>P.some(p=>p.id==x.id)&&x.q>0)) return toast('Your cart is empty');
